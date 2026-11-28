@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CleverFerret · Library home — design sample</title>
+    <meta
+      name="description"
+      content="Self-contained sample of the CleverFerret library home screen built on the design system's semantic tokens: media grid, pipeline strip and docked player bar."
+    />
+    <!--
+      CleverFerret design sample — library home.
+
+      Token model: the same one CF.resolve() in ../cf-system.js produces at runtime.
+      Colour values below are the Navy Gold pack (the DEFAULT_THEME palette) expressed as
+      semantic roles. Role names follow the MD3/Ktheme naming that ROLE_NAMES in cf-system.js
+      maps the pack keys onto:
+
+        --bg (background)        --surf (surface)          --surf2 (surfaceVariant)
+        --ink (onSurface)        --ink2 (onSurfaceVariant) --pri (primary)
+        --onpri (onPrimary)      --priC (primaryContainer) --onpriC (onPrimaryContainer)
+        --sec (secondary)        --sec2 (tertiary)         --outv (outlineVariant)
+        --err (error)            --priText (CleverFerret extension: primary lifted to
+                                 4.5:1 for use as text; the gold below already clears 4.5:1
+                                 on the surfaces used here)
+
+      In production the resolver contrast-corrects every role against the surfaces it sits
+      on; this static sample ships pre-corrected values and changes nothing about the model.
+      Foundations (spacing, radius, type, motion) are the scales from cf-system.js:
+      spacing 0/4/8/12/16/20/24/32/40/48/64, Compose corner tokens, motion 100/200/320ms.
+      No external resources: this file works offline, exactly as served.
+    -->
+    <style>
+      :root {
+        /* Semantic colour roles — Navy Gold pack */
+        --bg: #0a1630;
+        --surf: #1a2645;
+        --surf2: #2a3655;
+        --ink: #e8e3d8;
+        --ink2: #c9c4b9;
+        --pri: #d4af37;
+        --onpri: #0a1630;
+        --priC: #715f33;
+        --onpriC: #e8e3d8;
+        --sec: #4a90e2;
+        --sec2: #9c8970;
+        --outv: #44483e;
+        --err: #ff8a94;
+        --priText: #d4af37;
+        --focus: #d4af37;
+        --hover: rgba(232, 227, 216, 0.07);
+        --track: rgba(232, 227, 216, 0.16);
+        /* Status roles — always paired with an icon glyph and a text label */
+        --st-completed: #7dd87d;
+        --st-ongoing: #7db8e8;
+        --st-downloading: #d4af37;
+        /* Spacing scale (DesignTokensV1.SPACING_DP) */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+        /* Compose corner tokens (layouts.v1.json: compose) */
+        --radius-large: 18px;
+        --radius-panel: 14px;
+        --radius-tile: 12px;
+        --radius-cover: 6px;
+        --radius-control: 999px;
+        /* Motion (MOTION in cf-system.js) */
+        --motion-fast: 100ms;
+        --motion-normal: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+        --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.45;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .skip-link {
+        position: absolute;
+        left: var(--space-4);
+        top: -60px;
+        z-index: 20;
+        background: var(--pri);
+        color: var(--onpri);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-control);
+        font-weight: 700;
+        transition: top var(--motion-fast) var(--ease-standard);
+      }
+      .skip-link:focus {
+        top: var(--space-3);
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      /* ── App frame: bottom bar on phone, rail at the 720px adaptive width ── */
+      .app {
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        grid-template-areas:
+          "topbar"
+          "main"
+          "player"
+          "nav";
+        min-height: 100dvh;
+      }
+      @media (min-width: 720px) {
+        .app {
+          grid-template-columns: 76px 1fr;
+          grid-template-rows: auto 1fr auto;
+          grid-template-areas:
+            "nav topbar"
+            "nav main"
+            "nav player";
+        }
+      }
+
+      /* ── Top bar ── */
+      .topbar {
+        grid-area: topbar;
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-height: 56px;
+        padding: var(--space-2) var(--space-4);
+        background: var(--surf);
+      }
+      .wordmark {
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      .wordmark .accent {
+        color: var(--priText);
+      }
+      .search {
+        flex: 1;
+        display: flex;
+        max-width: 480px;
+        margin-left: auto;
+      }
+      .search input {
+        flex: 1;
+        min-height: 48px;
+        border: 1px solid var(--outv);
+        border-radius: var(--radius-control);
+        background: var(--bg);
+        color: var(--ink);
+        padding: 0 var(--space-4);
+        font: inherit;
+      }
+      .search input::placeholder {
+        color: var(--ink2);
+      }
+
+      /* ── Navigation (labelled: glyph + visible text on every item) ── */
+      .nav {
+        grid-area: nav;
+        display: flex;
+        justify-content: space-around;
+        background: var(--surf);
+        padding: var(--space-1) var(--space-2);
+      }
+      @media (min-width: 720px) {
+        .nav {
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: var(--space-2);
+          padding: var(--space-4) var(--space-2);
+        }
+      }
+      .nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-width: 56px;
+        min-height: 48px;
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-tile);
+        color: var(--ink2);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .nav a .glyph {
+        font-size: 21px;
+        line-height: 1;
+      }
+      .nav a:hover {
+        background: var(--hover);
+        color: var(--ink);
+      }
+      .nav a[aria-current="page"] {
+        color: var(--priText);
+        background: var(--priC);
+      }
+
+      /* ── Main column ── */
+      main {
+        grid-area: main;
+        overflow-y: auto;
+        padding: var(--space-5) var(--space-4) var(--space-8);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        max-width: 1080px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 32px;
+        margin: 0 0 var(--space-1);
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 24px;
+        margin: 0 0 var(--space-3);
+      }
+      .lede {
+        color: var(--ink2);
+        margin: 0;
+        font-size: 14px;
+      }
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+      .text-button {
+        background: none;
+        border: none;
+        color: var(--priText);
+        font: inherit;
+        font-weight: 700;
+        min-height: 48px;
+        padding: 0 var(--space-2);
+        cursor: pointer;
+      }
+
+      /* ── Continue strip ── */
+      .continue-strip {
+        display: flex;
+        gap: var(--space-3);
+        overflow-x: auto;
+        padding-bottom: var(--space-1);
+      }
+      .continue-card {
+        flex: 0 0 240px;
+        display: flex;
+        gap: var(--space-3);
+        background: var(--surf);
+        border-radius: var(--radius-panel);
+        padding: var(--space-3);
+        color: inherit;
+        text-decoration: none;
+      }
+      .continue-card:hover {
+        background: var(--surf2);
+      }
+
+      /* ── Covers: hue block + initials, never an unlabelled image ── */
+      .cover {
+        flex: none;
+        width: 52px;
+        height: 72px;
+        border-radius: var(--radius-cover);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 17px;
+        color: #fff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      .cover.large {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 2 / 3;
+        font-size: 26px;
+      }
+
+      .item-title {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .item-sub {
+        font-size: 12px;
+        color: var(--ink2);
+        line-height: 1.35;
+      }
+      .kind {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--priText);
+      }
+
+      /* ── Progress (visible % text accompanies every bar) ── */
+      .track {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--track);
+        overflow: hidden;
+        margin-top: var(--space-2);
+      }
+      .fill {
+        height: 100%;
+        background: var(--pri);
+      }
+      .progress-text {
+        font-size: 11px;
+        color: var(--ink2);
+      }
+
+      /* ── Pipeline strip (Scan → Normalize → Match → Repair → File) ── */
+      .pipeline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        align-items: stretch;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .pipeline li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        background: var(--surf);
+        border-radius: var(--radius-tile);
+        padding: var(--space-2) var(--space-3);
+        min-height: 48px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pipeline li .count {
+        color: var(--ink2);
+        font-weight: 400;
+      }
+      .pipeline li.active {
+        background: var(--priC);
+        color: var(--onpriC);
+      }
+      .pipeline .arrow {
+        align-self: center;
+        color: var(--ink2);
+      }
+
+      /* ── Filter chips: buttons with pressed state, never colour alone ── */
+      .filters {
+        display: flex;
+        gap: var(--space-2);
+        overflow-x: auto;
+        padding-bottom: var(--space-1);
+      }
+      .chip {
+        flex: none;
+        min-height: 48px;
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-control);
+        border: 1px solid var(--outv);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .chip:hover {
+        background: var(--hover);
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--pri);
+        border-color: var(--pri);
+        color: var(--onpri);
+      }
+
+      /* ── Media grid ── */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: var(--space-4);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .card {
+        background: var(--surf);
+        border-radius: var(--radius-panel);
+        padding: var(--space-3);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .card a {
+        color: inherit;
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .card a:hover .item-title {
+        text-decoration: underline;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .status.completed {
+        color: var(--st-completed);
+      }
+      .status.ongoing {
+        color: var(--st-ongoing);
+      }
+      .status.downloading {
+        color: var(--st-downloading);
+      }
+
+      /* ── Player bar: docked row, never an overlay ── */
+      .player {
+        grid-area: player;
+        background: var(--surf2);
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+        flex-wrap: wrap;
+      }
+      .player .cover {
+        width: 40px;
+        height: 40px;
+        font-size: 13px;
+      }
+      .player .now {
+        min-width: 140px;
+        flex: 1;
+      }
+      .player-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+      .pbtn {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 0 var(--space-3);
+        border-radius: var(--radius-control);
+        border: 1px solid var(--outv);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+      }
+      .pbtn:hover {
+        background: var(--hover);
+      }
+      .pbtn.primary {
+        background: var(--pri);
+        border-color: var(--pri);
+        color: var(--onpri);
+        min-width: 96px;
+        justify-content: center;
+      }
+      .seek {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex: 2;
+        min-width: 220px;
+      }
+      .seek input[type="range"] {
+        flex: 1;
+        min-height: 48px;
+        accent-color: var(--pri);
+      }
+      .time {
+        font-size: 12px;
+        color: var(--ink2);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#library-grid-heading">Skip to library</a>
+    <div class="app">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="wordmark">Clever<span class="accent">Ferret</span></div>
+        <form class="search" role="search" action="#" method="get">
+          <label class="visually-hidden" for="search-input">Search your library</label>
+          <input
+            id="search-input"
+            type="search"
+            name="q"
+            placeholder="Search books, shows, music…"
+            autocomplete="off"
+          />
+        </form>
+      </header>
+
+      <!-- Primary navigation: the five tab destinations from CF.SCREENS -->
+      <nav class="nav" aria-label="Primary">
+        <a href="#" aria-current="page"><span class="glyph" aria-hidden="true">⌂</span>Home</a>
+        <a href="#"><span class="glyph" aria-hidden="true">▦</span>Library</a>
+        <a href="#"><span class="glyph" aria-hidden="true">◎</span>Discover</a>
+        <a href="#"><span class="glyph" aria-hidden="true">↓</span>Downloads</a>
+        <a href="#"><span class="glyph" aria-hidden="true">⚙</span>Settings</a>
+      </nav>
+
+      <main>
+        <section aria-labelledby="home-heading">
+          <h1 id="home-heading">Good evening</h1>
+          <p class="lede">
+            1,284 items catalogued · 3 waiting in the import inbox · last sync 12 minutes ago
+          </p>
+        </section>
+
+        <!-- Continue: progress is a bar AND visible text -->
+        <section aria-labelledby="continue-heading">
+          <div class="section-head">
+            <h2 id="continue-heading">Continue</h2>
+            <button class="text-button" type="button">See all in progress</button>
+          </div>
+          <div class="continue-strip">
+            <a class="continue-card" href="#" aria-label="Continue The Three-Body Problem, 42 percent read">
+              <span class="cover" style="background: #1b3a5c" aria-hidden="true">TB</span>
+              <span>
+                <span class="kind">Book</span><br />
+                <span class="item-title">The Three-Body Problem</span><br />
+                <span class="item-sub">Ch. 7 · 4h 12m left</span>
+                <span class="track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><span class="fill" style="display:block;width:42%"></span></span>
+                <span class="progress-text">42% read</span>
+              </span>
+            </a>
+            <a class="continue-card" href="#" aria-label="Continue Project Hail Mary, 71 percent listened">
+              <span class="cover" style="background: #5c2e1b" aria-hidden="true">PHM</span>
+              <span>
+                <span class="kind">Audiobook</span><br />
+                <span class="item-title">Project Hail Mary</span><br />
+                <span class="item-sub">12h 04m played · 1.2× speed</span>
+                <span class="track" role="progressbar" aria-label="Listening progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="71"><span class="fill" style="display:block;width:71%"></span></span>
+                <span class="progress-text">71% listened</span>
+              </span>
+            </a>
+            <a class="continue-card" href="#" aria-label="Continue Saga Volume 11, 55 percent read">
+              <span class="cover" style="background: #1b5c3e" aria-hidden="true">S11</span>
+              <span>
+                <span class="kind">Comic</span><br />
+                <span class="item-title">Saga · Vol. 11</span><br />
+                <span class="item-sub">Page 87 of 156</span>
+                <span class="track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55"><span class="fill" style="display:block;width:55%"></span></span>
+                <span class="progress-text">55% read</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Import pipeline strip: the next stage with work left is highlighted -->
+        <section aria-labelledby="inbox-heading">
+          <div class="section-head">
+            <h2 id="inbox-heading">Import inbox</h2>
+            <button class="text-button" type="button">Open import inbox</button>
+          </div>
+          <ol class="pipeline">
+            <li>✓ Scan <span class="count">· 3 files</span></li>
+            <li class="arrow" aria-hidden="true">→</li>
+            <li>✓ Normalize <span class="count">· done</span></li>
+            <li class="arrow" aria-hidden="true">→</li>
+            <li class="active">● Match <span class="count">· 1 needs review</span></li>
+            <li class="arrow" aria-hidden="true">→</li>
+            <li>Repair <span class="count">· 2 fixes queued</span></li>
+            <li class="arrow" aria-hidden="true">→</li>
+            <li>File <span class="count">· waiting</span></li>
+          </ol>
+        </section>
+
+        <!-- Library grid with kind filters -->
+        <section aria-labelledby="library-grid-heading">
+          <h2 id="library-grid-heading" tabindex="-1">Library</h2>
+          <div class="filters" role="group" aria-label="Filter library by kind">
+            <button class="chip" type="button" aria-pressed="true" data-filter="all">All kinds</button>
+            <button class="chip" type="button" aria-pressed="false" data-filter="Book">Books</button>
+            <button class="chip" type="button" aria-pressed="false" data-filter="Audiobook">Audiobooks</button>
+            <button class="chip" type="button" aria-pressed="false" data-filter="Comic">Comics</button>
+            <button class="chip" type="button" aria-pressed="false" data-filter="Podcast">Podcasts</button>
+          </div>
+          <ul class="grid" id="library-grid">
+            <li class="card" data-kind="Book">
+              <a href="#" aria-label="Frankenstein by Mary Shelley, book, completed">
+                <span class="cover large" style="background: #4a2a1b" aria-hidden="true">F</span>
+                <span class="kind">Book</span>
+                <span class="item-title">Frankenstein</span>
+                <span class="item-sub">Mary Shelley · 1818</span>
+                <span class="status completed"><span aria-hidden="true">✓</span> Completed</span>
+              </a>
+            </li>
+            <li class="card" data-kind="Book">
+              <a href="#" aria-label="The Three-Body Problem by Liu Cixin, book, 42 percent read">
+                <span class="cover large" style="background: #1b3a5c" aria-hidden="true">TB</span>
+                <span class="kind">Book</span>
+                <span class="item-title">The Three-Body Problem</span>
+                <span class="item-sub">Liu Cixin · 2008</span>
+                <span class="progress-text">42% read</span>
+              </a>
+            </li>
+            <li class="card" data-kind="Audiobook">
+              <a href="#" aria-label="Project Hail Mary by Andy Weir, audiobook, 71 percent listened">
+                <span class="cover large" style="background: #5c2e1b" aria-hidden="true">PHM</span>
+                <span class="kind">Audiobook</span>
+                <span class="item-title">Project Hail Mary</span>
+                <span class="item-sub">Andy Weir · 2021</span>
+                <span class="progress-text">71% listened</span>
+              </a>
+            </li>
+            <li class="card" data-kind="Comic">
+              <a href="#" aria-label="Saga Volume 11 by Vaughan and Staples, comic, ongoing series">
+                <span class="cover large" style="background: #1b5c3e" aria-hidden="true">S11</span>
+                <span class="kind">Comic</span>
+                <span class="item-title">Saga · Vol. 11</span>
+                <span class="item-sub">Vaughan / Staples · 2024</span>
+                <span class="status ongoing"><span aria-hidden="true">●</span> Ongoing</span>
+              </a>
+            </li>
+            <li class="card" data-kind="Podcast">
+              <a href="#" aria-label="Hard Fork Episode 184, podcast, 18 percent played">
+                <span class="cover large" style="background: #2e1b5c" aria-hidden="true">HF</span>
+                <span class="kind">Podcast</span>
+                <span class="item-title">Hard Fork · Ep. 184</span>
+                <span class="item-sub">NYT · 2026</span>
+                <span class="progress-text">18% played</span>
+              </a>
+            </li>
+            <li class="card" data-kind="Audiobook">
+              <a href="#" aria-label="The Martian by Andy Weir, audiobook, downloading, 64 percent downloaded">
+                <span class="cover large" style="background: #6b2e12" aria-hidden="true">M</span>
+                <span class="kind">Audiobook</span>
+                <span class="item-title">The Martian</span>
+                <span class="item-sub">Andy Weir · 2014</span>
+                <span class="status downloading"><span aria-hidden="true">↓</span> Downloading · 64%</span>
+              </a>
+            </li>
+          </ul>
+          <p class="item-sub" id="filter-note">Showing all kinds.</p>
+        </section>
+      </main>
+
+      <!-- Docked player bar: every control carries a visible text label -->
+      <section class="player" aria-label="Now playing">
+        <span class="cover" style="background: #2e1b5c" aria-hidden="true">HF</span>
+        <div class="now">
+          <div class="item-title">Hard Fork · Ep. 184</div>
+          <div class="item-sub">NYT · Podcast</div>
+        </div>
+        <div class="seek">
+          <label class="visually-hidden" for="seek">Seek in episode</label>
+          <span class="time" id="time-now">23:14</span>
+          <input id="seek" type="range" min="0" max="4682" value="1394" step="15" />
+          <span class="time">1:18:02</span>
+        </div>
+        <div class="player-controls">
+          <button class="pbtn" type="button" id="back-btn">
+            <span aria-hidden="true">↺</span> Back 15s
+          </button>
+          <button class="pbtn primary" type="button" id="play-btn" aria-pressed="false">
+            <span aria-hidden="true" id="play-glyph">▶</span> <span id="play-label">Play</span>
+          </button>
+          <button class="pbtn" type="button" id="fwd-btn">
+            <span aria-hidden="true">↻</span> Fwd 30s
+          </button>
+          <button class="pbtn" type="button">Queue · 4</button>
+          <button class="pbtn" type="button">Speed · 1.2×</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- One persistent live region for feedback, per the design language -->
+    <div class="visually-hidden" role="status" id="live-region"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        var live = document.getElementById("live-region");
+        function announce(msg) {
+          live.textContent = "";
+          window.setTimeout(function () {
+            live.textContent = msg;
+          }, 30);
+        }
+
+        /* Play / pause: label and pressed state always agree. */
+        var playBtn = document.getElementById("play-btn");
+        var playLabel = document.getElementById("play-label");
+        var playGlyph = document.getElementById("play-glyph");
+        var playing = false;
+        playBtn.addEventListener("click", function () {
+          playing = !playing;
+          playBtn.setAttribute("aria-pressed", String(playing));
+          playLabel.textContent = playing ? "Pause" : "Play";
+          playGlyph.textContent = playing ? "❚❚" : "▶";
+          announce(playing ? "Playing Hard Fork, episode 184." : "Paused.");
+        });
+
+        /* Seek + skip buttons keep the displayed time honest. */
+        var seek = document.getElementById("seek");
+        var timeNow = document.getElementById("time-now");
+        function fmt(s) {
+          s = Math.max(0, Math.min(4682, Math.round(s)));
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          return m + ":" + (r < 10 ? "0" : "") + r;
+        }
+        seek.addEventListener("input", function () {
+          timeNow.textContent = fmt(Number(seek.value));
+        });
+        document.getElementById("back-btn").addEventListener("click", function () {
+          seek.value = Number(seek.value) - 15;
+          timeNow.textContent = fmt(Number(seek.value));
+          announce("Back 15 seconds. " + fmt(Number(seek.value)) + " of 1:18:02.");
+        });
+        document.getElementById("fwd-btn").addEventListener("click", function () {
+          seek.value = Number(seek.value) + 30;
+          timeNow.textContent = fmt(Number(seek.value));
+          announce("Forward 30 seconds. " + fmt(Number(seek.value)) + " of 1:18:02.");
+        });
+
+        /* Kind filters: pressed chip filters the grid; the note says what is shown. */
+        var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+        var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+        var note = document.getElementById("filter-note");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            chips.forEach(function (c) {
+              c.setAttribute("aria-pressed", "false");
+            });
+            chip.setAttribute("aria-pressed", "true");
+            var f = chip.getAttribute("data-filter");
+            var shown = 0;
+            cards.forEach(function (card) {
+              var match = f === "all" || card.getAttribute("data-kind") === f;
+              card.style.display = match ? "" : "none";
+              if (match) shown += 1;
+            });
+            note.textContent =
+              f === "all"
+                ? "Showing all kinds."
+                : "Showing " + shown + " " + f.toLowerCase() + " item" + (shown === 1 ? "" : "s") + ".";
+            announce(note.textContent);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
