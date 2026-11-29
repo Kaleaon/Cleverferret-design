@@ -39,8 +39,10 @@ for deterministic structure checks; screenshots with the actual fonts were revie
 - `npx htmlhint docs/index.html docs/app.dc.html docs/theme-system.dc.html`: markup checks.
 - Inline prototype/spec script syntax checked with Node's parser.
 
-Recorded local result: 119,554 contrast checks and 2,082 system checks passed; 149 browser pages
-passed, with all 140 screen/layout pairs covered. Phone and tablet screenshots were inspected
+Recorded local result: 164,027 contrast checks and 2,640 system checks passed (node suites
+re-run 2026-11-29, D5, 35 packs); 149 browser pages passed, with all 140 screen/layout pairs
+covered (browser figures are from the earlier local run and were not re-run in this pass —
+no Playwright/node_modules on this machine). Phone and tablet screenshots were inspected
 with the configured fonts. Landing-page baselines were refreshed with locked local font fixtures;
 the visual runner waits for those fonts and compares decoded PNG pixels. A regression test checks
 that PNG filter/compression differences cannot produce false visual changes. Its legacy

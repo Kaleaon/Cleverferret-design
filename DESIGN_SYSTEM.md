@@ -93,14 +93,15 @@ in `README.md`, `design-notes/sync-log.md` and `design-notes/android-layout-pari
   `tests/verify_layout_contract.js` pins its SHA-256
   (`1c40308f…`) and checks every layout's corner tokens, type family, surface treatment and
   the LCARS frame geometry against it. Source: Ktheme main head
-  `77ba4bf00ca1f848a6a7ca05293630d846d91f5d` (K13, 2026-11-29);
+  `38072b352ca0c371a51eea901d9882b87b9aad74` (K14, 2026-11-29);
   `layouts.v1.json` itself last changed in K12
   (`46e7509479ff334b1cd7965ca63506bf3931ce8a`, minimum-type floor 10 → 20),
   superseding the PR #111 / `e50b86d8…` pin.
 - **Theme schema.** `package.json` carries the vendored `@kaleaon/ktheme-schema-cli` 1.0.0
   (`vendor/kaleaon-ktheme-schema-cli-1.0.0.tgz`); `npm run test:schema`
-  (`tools/ci-runner.mjs --schema`) runs Ktheme theme-schema validation, and `--catalog` runs
-  theme-catalog parity checks. Portable themes are exchanged as the three-ID theme JSON
+  (`tools/ci-runner.mjs --schema`) runs Ktheme theme-schema validation, and `--catalog`
+  would run theme-catalog parity checks — but this repo has no catalog generator script
+  (`scripts/generate-theme-catalog.mjs`), so the runner skips that task. Portable themes are exchanged as the three-ID theme JSON
   (`{layout, palette, effect, motion}`) shown on the spec page.
 - **Colour roles are MD3-shaped on both sides.** `cf-system.js` stores 13 roles per pack
   (`KEYS`: `bg surf surf2 ink ink2 pri onpri priC onpriC sec sec2 outv err`) and `ROLE_NAMES`
@@ -117,9 +118,11 @@ in `README.md`, `design-notes/sync-log.md` and `design-notes/android-layout-pari
   token, correcting contrast as it goes. Legacy native names map onto contract IDs:
   `Compose` → `compose`, `Lcars` → `sweep`, `Metro` → `tiles`; unknown IDs default to
   `compose` (per `android-layout-parity.md`).
-- **Known drift (decision still open).** Six of the ten packs that exist in both this repo and
-  the app's `CFTokens.kt` have different primary/background pairs; the spec uses
-  linkpoint-design values, `CFTokens.kt` uses Ktheme JSON values. See the table and the
+- **Known drift (decision still open).** Seven of the ten packs that exist in both this repo and
+  the app's `CFTokens.kt` have different primary/background pairs — but the `CFTokens.kt` side is
+  still the 2026-10-11 sync, while the spec side now tracks Ktheme's PALETTES table (D6/D7:
+  LCARS primary #FF9900, Metro background #000000), so re-check against the current app repo
+  before treating the count as final. See the table and the
   suggested generator fix in `design-notes/sync-log.md`, and the open questions doc.
 
 ## Foundations
@@ -131,8 +134,8 @@ Values live in `docs/cf-system.js`; Kotlin mirrors are named in `design-language
 13 roles (`TYPE`, from `CFTheme.kt` `cfTypography`). Display L 44/52 down to Label S 10/14.
 Families are per layout pack (display `dff`, body `ff`, label `lf` slots): e.g. Compose uses
 Roboto-family roles, Ink Terminal is JetBrains Mono throughout, Sweep Console pairs Antonio
-(display/labels) with Nunito Sans (body), Metro Tiles is Open Sans light with lowercase
-navigation, Press pairs Source Serif 4 with Jost. Media titles keep their own case in every
+(display/labels) with Nunito Sans (body), Metro Tiles is Segoe-first (`'Segoe UI', 'Open Sans',
+sans-serif`) with lowercase navigation, Press pairs Source Serif 4 with Jost. Media titles keep their own case in every
 layout (`contentCase: preserve`); navigation case is a layout property.
 
 ### Spacing & shape

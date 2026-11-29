@@ -25,8 +25,10 @@ date: 2026-10-11 (app repo at ffb910c7)
 
 ### Drift between the two repos (needs a decision)
 
-Six of the ten packs that exist in both repos have different primary/background pairs. The spec uses the
-linkpoint-design values; `CFTokens.kt` uses ktheme JSON values. Only the metal brushes match.
+Seven of the ten packs that exist in both repos have different primary/background pairs.
+Spec side re-checked 2026-11-29 (D5) against the current `cf-system.js` PALETTES — it now
+tracks Ktheme's PALETTES table (D6/D7 sync); `CFTokens.kt` side is still the 2026-10-11 sync
+and needs re-checking against the current app repo. Only the metal brushes match.
 
 | Pack                              | Spec primary / background | CFTokens.kt primary / background                          |
 | --------------------------------- | ------------------------- | --------------------------------------------------------- |
@@ -35,8 +37,8 @@ linkpoint-design values; `CFTokens.kt` uses ktheme JSON values. Only the metal b
 | Emerald Silver                    | `#C0C0C0` / `#0D3B2E`     | `#CDD3D6` / `#0A1F18`                                     |
 | Midnight Amber                    | `#FFBF00` / `#0C1824`     | `#FFA94D` / `#0A0608`                                     |
 | Neo-Noir Neon                     | `#AA43FF` / `#090A10`     | `#FF2EAA` / `#080014`                                     |
-| LCARS                             | `#F2A65A` / `#000000`     | `#F2A65A` / `#000000` (aligned; other roles still differ) |
-| Metro                             | `#00AEEF` / `#001A33`     | `#00B7C3` / `#000000`                                     |
+| LCARS                             | `#FF9900` / `#000000`     | `#F2A65A` / `#000000` (primary now differs too; other roles still differ per the Oct 11 comparison) |
+| Metro                             | `#00AEEF` / `#000000`     | `#00B7C3` / `#000000` (backgrounds now agree)                                     |
 | Paper & Ink, E-Ink, High Contrast | match                     | match                                                     |
 
 Suggested fix: pick one set as canonical and generate the other from it. `cf-system.js` already
