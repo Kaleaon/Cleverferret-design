@@ -55,7 +55,7 @@ tests/
 
 `cf-system.js` holds all of the design data:
 
-- 26 colour packs, 7 layout packs and 8 effect packs
+- 34 colour packs, 7 layout packs and 8 effect packs
 - the type, spacing, radius, motion and contrast scales
 - status and player tokens
 - the library-management data: pipeline, match confidence, repair catalogue, naming conventions, tags and plugin manifests

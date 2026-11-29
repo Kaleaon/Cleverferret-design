@@ -53,10 +53,9 @@ Repo housekeeping:
    Ktheme PR #134 or state which CleverFerret artifacts the canonical theme schema validates
    (packs? portable theme JSON? catalog parity?). Needs a note here once confirmed against
    Ktheme, so the schema's authority boundary is written down next to the layout contract's.
-3. **Native palette/effect equivalence.** The native registry retains 22 palettes; the
-   prototype has 26 packs and 8 effect packs. Layout parity does not imply palette/effect
+3. **Native palette/effect equivalence.** The native registry retains 22 palettes; the prototype has 34 packs and 8 effect packs. Layout parity does not imply palette/effect
    equivalence (`android-layout-parity.md`). Which packs/effects are in scope for native, and
-   do the four prototype-only packs stay web-only?
+   do the twelve prototype-only packs stay web-only?
 4. **TV scope.** The 2026-09-26 spec build included TV previews (`sync-log.md` history); the
    current 20-screen prototype and the parity doc address phone and wide/tablet only. Is TV
    still a target form factor?

@@ -21,7 +21,7 @@ system: theme tokens, an interactive 20-screen prototype, and the library-manage
 From `design-notes/design-language.md` — these govern every decision below:
 
 1. **Three independent layers.** A theme is a layout pack × a colour pack × an effect pack
-   (7 × 26 × 8 = 1,456 combinations). A layout never locks a palette; a palette never chooses
+   (7 × 34 × 8 = 1,904 combinations). A layout never locks a palette; a palette never chooses
    navigation.
 2. **Metal is the signature.** Each colour pack has one reference four-stop brush
    (shadow 0, base .45, highlight .85, shimmer 1). UI text and CTA brushes are corrected
@@ -111,7 +111,7 @@ in `README.md`, `design-notes/sync-log.md` and `design-notes/android-layout-pari
   status tokens, player tokens, and reader page tints (Day / Sepia / Night).
 - **How a Ktheme theme maps into CleverFerret.** Pick the layout ID (one of the seven
   contract IDs: compose, terminal, sweep, tiles, glass, rules, press), the colour pack (one
-  of the 26 pack IDs in `PALETTES`, organised in five families: Terminal & Neon, Console &
+  of the 34 pack IDs in `PALETTES`, organised in five families: Terminal & Neon, Console &
   Amber, Metal & Jewel, Daylight, Accessibility), and an effect pack (flat, sheen, shimmer,
   neon, glass, architect, grain, prism). `CF.resolve()` then derives every surface, brush and
   token, correcting contrast as it goes. Legacy native names map onto contract IDs:
