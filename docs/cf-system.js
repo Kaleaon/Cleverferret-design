@@ -204,6 +204,10 @@
       "LCARS Okuda Blue",
       "0C0814 161024 281E3D F0E6FF C5B5E6 5599FF 0C0814 3366CC F0E6FF CC99FF FF9900 3D305C FF4444",
     ],
+    lcars_tng: [
+      "LCARS — TNG",
+      "000000 000000 1F1F3D FFCC99 FFCC99 FF9900 000000 FFCC99 000000 CC99CC CC6699 CC99CC FF0000",
+    ],
     amber: [
       "Midnight Amber",
       "0C1824 15202E 253447 E8EEF5 B8C5D6 FFBF00 0C1824 CC9900 473500 D4A76A D4A76A 3D4854 CF6679",
@@ -327,6 +331,7 @@
       [
         "lcars",
         "lcars_blue",
+        "lcars_tng",
         "amber",
         "royalb",
         "forest",
