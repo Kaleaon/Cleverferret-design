@@ -11,11 +11,7 @@
     "contentCase": "preserve",
     "motion": "respect-system",
     "status": "icon-and-text",
-    "themeLayers": [
-      "layout",
-      "palette",
-      "effect"
-    ]
+    "themeLayers": ["layout", "palette", "effect"]
   },
   "layouts": {
     "compose": {
@@ -36,7 +32,7 @@
       },
       "typography": {
         "body": "Roboto",
-        "minimumMetadata": 10,
+        "minimumMetadata": 20,
         "contentCase": "preserve",
         "navigationCase": "preserve",
         "mediaTracking": 0,
@@ -73,7 +69,7 @@
       },
       "typography": {
         "body": "JetBrains Mono",
-        "minimumMetadata": 12,
+        "minimumMetadata": 20,
         "contentCase": "uppercase",
         "navigationCase": "uppercase",
         "mediaTracking": 0,
@@ -110,7 +106,7 @@
       },
       "typography": {
         "body": "Antonio + Nunito Sans",
-        "minimumMetadata": 10,
+        "minimumMetadata": 20,
         "contentCase": "uppercase",
         "navigationCase": "uppercase",
         "mediaTracking": 0,
@@ -126,7 +122,11 @@
         "phone/wide navigation remains reachable",
         "preserve media identity and avoid unnecessary word splitting",
         "text contrast on rendered surfaces and gradient samples",
-        "content is not obscured by playback or feedback"
+        "content is not obscured by playback or feedback",
+        "panel titles are left-aligned in the top bar and carry a numeric code",
+        "red appears only as warning/failure text or bars on the black field, never as a filled panel",
+        "every filled segment carries a visible text label; no icon-only or unlabelled controls",
+        "labels name the host app's actual screens and data, spelled correctly; era/variant names match the palette and grammar used"
       ],
       "frame": {
         "rail": 76,
@@ -142,10 +142,12 @@
         "readouts": "unboxed-in-field",
         "feedback": "docked",
         "variants": "LCARS-inspired when palette or effect differs from the reference",
-        "deviations": [
-          "content pictograms",
-          "platform status bar"
-        ]
+        "deviations": ["content pictograms", "platform status bar"],
+        "titleStyle": "left-aligned-uppercase-with-numeric-code",
+        "verticalEnd": "trapezoid",
+        "fieldGrid": "faint-optional-behind-central-diagram",
+        "segmentSemantics": "filled-segment-with-black-label-is-actionable; coloured-text-on-black-is-readout",
+        "labelling": "every-segment-labelled; label-names-the-actual-screen-or-data; no-genre-flavour-text; spelling-verified"
       }
     },
     "tiles": {
@@ -165,8 +167,8 @@
         "artwork": 0
       },
       "typography": {
-        "body": "Open Sans",
-        "minimumMetadata": 10,
+        "body": "'Segoe UI', 'Open Sans', sans-serif",
+        "minimumMetadata": 20,
         "contentCase": "preserve",
         "navigationCase": "lowercase",
         "mediaTracking": 0,
@@ -182,9 +184,32 @@
         "phone/wide navigation remains reachable",
         "preserve media identity and avoid unnecessary word splitting",
         "text contrast on rendered surfaces and gradient samples",
-        "content is not obscured by playback or feedback"
+        "content is not obscured by playback or feedback",
+        "pivot header labels are lowercase one/two words and are themselves the tap targets",
+        "selected pivot label differs by colour only — same size and weight, no underline, pill or bold",
+        "no shadows, borders, gradients or gloss on tiles-layout surfaces — separation by type, colour and space only"
       ],
-      "maximumQuickActionHeight": 160
+      "maximumQuickActionHeight": 160,
+      "pivot": {
+        "pattern": "pivot",
+        "appTitle": "small-uppercase-static-above-header-row; identifies the app, does not slide — all caps for application titles (WP7 Guide v2.0, p. 194)",
+        "labels": "lowercase; one or two words; the label itself is the control — lowercase for page/list titles (WP7 Guide v2.0, pp. 194-195)",
+        "headerWeight": "light (Segoe WP Semi-light — the WP7 light face, Guide p. 40; Segoe UI Light / weight 300 on desktop) for header and display type",
+        "selectedState": "colour-only: selected full foreground, unselected grey 45-60% (proposed — the WP7 Guide v2.0 publishes no opacity value for unselected pivot labels); same size and weight; no underline, pill or bold",
+        "peek": "next label peeks 24-48 units at rest on a phone-width viewport; never show all labels at once (proposed — no peek width published in the WP7 Guide v2.0)",
+        "drag": "1-to-1 finger tracking; header row and content translate as one strip — 'flick moves the whole canvas' (WP7 Guide v2.0, p. 86)",
+        "parallax": "none in pivot headers (parallax belongs to the panorama app title only)",
+        "settle": "proposed: 250-300 ms ease-out cubic-bezier(0.1, 0.9, 0.2, 1); ~200 ms on a fast flick; no bounce or fade — the WP7 Guide v2.0 publishes no settle duration or easing (built-in screen transitions are system-reserved, p. 64)",
+        "tap": "jumps directly to the tapped label's section, any distance",
+        "swipe": "moves to the adjacent section only",
+        "wrap": "cyclical: last section wraps to first and vice versa",
+        "maxSections": 5,
+        "forbiddenInside": [
+          "horizontal-pan-controls (maps, sliders, horizontal lists)",
+          "edit-controls",
+          "nested-pivot-or-panorama"
+        ]
+      }
     },
     "glass": {
       "id": "glass",
@@ -204,7 +229,7 @@
       },
       "typography": {
         "body": "Nunito Sans",
-        "minimumMetadata": 10,
+        "minimumMetadata": 20,
         "contentCase": "preserve",
         "navigationCase": "preserve",
         "mediaTracking": 0,
@@ -241,7 +266,7 @@
       },
       "typography": {
         "body": "Jost",
-        "minimumMetadata": 10,
+        "minimumMetadata": 20,
         "contentCase": "uppercase",
         "navigationCase": "uppercase",
         "mediaTracking": 0.04,
@@ -278,7 +303,7 @@
       },
       "typography": {
         "body": "Source Serif 4 + Jost",
-        "minimumMetadata": 10,
+        "minimumMetadata": 20,
         "contentCase": "preserve",
         "navigationCase": "preserve",
         "mediaTracking": 0,
