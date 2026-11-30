@@ -118,6 +118,52 @@ in `README.md`, `design-notes/sync-log.md` and `design-notes/android-layout-pari
   token, correcting contrast as it goes. Legacy native names map onto contract IDs:
   `Compose` → `compose`, `Lcars` → `sweep`, `Metro` → `tiles`; unknown IDs default to
   `compose` (per `android-layout-parity.md`).
+
+### Colour packs (35)
+
+Every pack in `PALETTES` (`docs/cf-system.js`), by family, with the
+root Ktheme theme it tracks. `PALETTES` itself is the source of truth;
+this table is generated from it (queue K13, `k13-cf-catalog.py`), so a
+pack added to the code without a row here means the generator was not
+re-run. Counts: 35 packs × 7 layouts × 8 effects = 1,960 combinations.
+
+| Pack | Display name | Family | Ktheme source |
+| --- | --- | --- | --- |
+| `ink` | Ink Terminal | Terminal & Neon | `ink-terminal-modern.json` |
+| `noir` | Neo-Noir Neon | Terminal & Neon | `neo-noir-neon.json` |
+| `metro` | Windows Phone Metro | Terminal & Neon | `windows-phone-metro.json` |
+| `metro_cyan` | Metro Cyan | Terminal & Neon | `metro-cyan.json` |
+| `metro_magenta` | Metro Magenta | Terminal & Neon | PALETTES-table only (mockup-only, X1 — no canonical file) |
+| `metro_zune` | Metro Zune Orange | Terminal & Neon | PALETTES-table only (minted file in linkpoint-design; X3) |
+| `aurora` | Aurora Glass Night | Terminal & Neon | `aurora-glass-night.json` |
+| `slatec` | Slate Cyan | Terminal & Neon | `slate-cyan.json` |
+| `lcars` | LCARS Amber | Console & Amber | `lcars.json` |
+| `lcars_blue` | LCARS Okuda Blue | Console & Amber | PALETTES-table only (mockup-only, X1 — no canonical file) |
+| `lcars_tng` | LCARS — TNG | Console & Amber | `lcars-tng.json` |
+| `amber` | Midnight Amber | Console & Amber | `midnight-amber.json` |
+| `royalb` | Royal Bronze | Console & Amber | `royal-bronze.json` |
+| `forest` | Forest Copper | Console & Amber | `forest-copper.json` |
+| `crimson` | Obsidian Crimson | Console & Amber | `obsidian-crimson.json` |
+| `stargate_atlantis` | Stargate Atlantis | Console & Amber | `stargate-atlantis.json` |
+| `stargate_sg1` | Stargate SG-1 | Console & Amber | `stargate-sg1.json` |
+| `navy` | Navy Gold | Metal & Jewel | `navy-gold.json` |
+| `cobalt` | Linkpoint Cobalt | Metal & Jewel | `linkpoint-cobalt.json` |
+| `gold` | Linkpoint Gold | Metal & Jewel | `linkpoint-gold.json` |
+| `deco` | Art Deco | Metal & Jewel | `art-deco.json` |
+| `emerald` | Emerald Silver | Metal & Jewel | `emerald-silver.json` |
+| `royals` | Royal Silver | Metal & Jewel | `royal-silver.json` |
+| `deep` | Deep Purple Platinum | Metal & Jewel | `deep-purple-platinum.json` |
+| `charcoal` | Charcoal Champagne | Metal & Jewel | `charcoal-champagne.json` |
+| `slateg` | Slate Gunmetal | Metal & Jewel | `slate-gunmetal.json` |
+| `rose` | Rose Gold | Metal & Jewel | `rose-gold.json` |
+| `burgundy` | Burgundy Rose Gold | Metal & Jewel | `burgundy-rose-gold.json` |
+| `aero` | Frutiger Aero | Daylight | `frutiger-aero.json` |
+| `paper` | Paper & Ink | Daylight | `paper-ink.json` |
+| `nouveau` | Art Nouveau | Daylight | `art-nouveau.json` |
+| `calm` | Calm Clinical | Daylight | `calm-clinical.json` |
+| `solarpunk` | Solarpunk Civic | Daylight | `solarpunk-civic.json` |
+| `eink` | E-Ink Monochrome | Accessibility | CleverFerret-only (no Ktheme source) |
+| `contrast` | High Contrast | Accessibility | CleverFerret-only (no Ktheme source) |
 - **Known drift (decision still open).** Seven of the ten packs that exist in both this repo and
   the app's `CFTokens.kt` have different primary/background pairs — but the `CFTokens.kt` side is
   still the 2026-10-11 sync, while the spec side now tracks Ktheme's PALETTES table (D6/D7:

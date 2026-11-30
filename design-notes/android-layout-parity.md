@@ -33,7 +33,7 @@ The native frame derives outer radii 94 × 30dp from rail 76dp, bar 12dp and inn
 Its two inner/outer curve centers are `(94, 86)` and `(94, 150)`, matching the prototype.
 The shared scaffold reserves measured player/feedback rows and respects system safe insets.
 Shared media corner/elevation tokens extend the selected shapes to routed screens and controls.
-The native production palette registry retains 22 existing palettes; the prototype has 26
+The native production palette registry retains 22 existing palettes; the prototype has 35
 packs and eight effect packs. Choosing a native sweep pairs it with the user's palette and
 is labeled LCARS-inspired. Palette/effect equivalence is not implied by layout parity.
 
@@ -41,7 +41,9 @@ is labeled LCARS-inspired. Palette/effect equivalence is not implied by layout p
 
 The prototype's 20-screen × 7-layout checks, contrast/gradient/glass audits and reviewed
 phone/tablet screenshots passed for PR #22. The new contract parity check is part of its unit
-validation. Ktheme passed its build and 149 tests across 26 suites.
+validation. Ktheme's test suite passes: 293 jest tests across 41 suites plus 6 schema-cli tests
+(verified 2026-11-29, K13; the full `npm run build` also needs the theme-creator Vite install,
+which this VM lacks — pre-existing gap, not re-verified here).
 
 Six native contract tests passed under JUnit, covering IDs/migration/defaults, portable
 requirements, geometry, corners and invalid contracts. Native Detekt passed during this work;
