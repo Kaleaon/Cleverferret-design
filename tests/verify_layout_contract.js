@@ -9,7 +9,7 @@ const data = fs.readFileSync(
 const contract = JSON.parse(data);
 assert.equal(
   crypto.createHash("sha256").update(data).digest("hex"),
-  "1c40308fec9d67fc277f21be5c4f87082561344e91329814fa42f7a5b031a82a"
+  "d69ebe1057b70b43aba54e342533ec5bc5e1aedce0668f51e6fedba8e97aa294"
 );
 assert.equal(contract.version, 1);
 assert.deepEqual(Object.keys(CF.LAYOUTS), Object.keys(contract.layouts));

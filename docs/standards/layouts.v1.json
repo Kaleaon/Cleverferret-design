@@ -13,6 +13,47 @@
     "status": "icon-and-text",
     "themeLayers": ["layout", "palette", "effect"]
   },
+  "typeScale": {
+    "sizeRungs": ["small", "medium", "large", "xlarge"],
+    "weightRungs": ["light", "regular", "medium", "bold"],
+    "platformPrecedents": {
+      "material-design": {
+        "small": 12,
+        "medium": 14,
+        "large": 16,
+        "xlarge": 22,
+        "lineHeight": 1.5
+      },
+      "liquid-glass": {
+        "small": 12,
+        "medium": 15,
+        "large": 17,
+        "xlarge": 22,
+        "lineHeight": 1.29
+      }
+    },
+    "floor": 20,
+    "floorSource": "WP7 UI Design & Interaction Guide v2.0, p. 40: avoid type smaller than 15 pt; 15 pt = 20 px at the guide's 96-dpi logical scale (K12, 2026-11-28). Enforced per layout in typography.minimumMetadata.",
+    "rules": [
+      "metadata and label text renders at no less than the layout's typography.minimumMetadata (20 logical units)",
+      "theme fontSize.small (12-13 across the canonical themes) is a theme-scale rung for body and display text; it does not satisfy the metadata floor",
+      "preview renderers hardcode 10-13 px label sizes (preview-surface.jsx) — below the floor at 1:1 scale; the adoption follow-up settles whether the preview's scale exempts them",
+      "the LCARS three-tier display scale (Antonio 24-36 px titles, telemetry strip, micro status codes — downstream DESIGN_LANGUAGE §4.3) is a sweep-layout precedent, not a shared rung; its micro codes carry no published size there, so whether they clear the floor is adoption-follow-up scope"
+    ]
+  },
+  "motion": {
+    "profiles": ["STANDARD", "EXPRESSIVE"],
+    "tokens": {
+      "settle": "280 ms ease-out cubic-bezier(0.1, 0.9, 0.2, 1); ~200 ms on a fast flick — SETTLED: implemented in pivot-header.jsx (PIVOT_SETTLE_MS = 280) and inside the proposed 250-300 ms range in tiles.pivot.settle",
+      "press": "80-150 ms ease — PROPOSED: the range observed in code (styles.css 0.15 s card/button, 0.1 s button transform; preview-surface.jsx 0.08 s transform)",
+      "reflow": "200 ms — PROPOSED: preview-surface.jsx width/margin/padding 0.2 s",
+      "reducedMotion": "respect-system — the system reduced-motion setting disables or shortens motion (common.motion)"
+    },
+    "rules": [
+      "no bounce or fade on settle",
+      "built-in screen transitions are system-reserved (WP7 Guide v2.0, p. 64) — do not mint screen-transition durations"
+    ]
+  },
   "layouts": {
     "compose": {
       "id": "compose",

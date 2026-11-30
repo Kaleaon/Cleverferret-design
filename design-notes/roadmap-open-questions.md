@@ -48,8 +48,8 @@ Repo housekeeping:
    step 1 and therefore the generator. (Owner: `sync-log.md` drift table.)
 2. **What exactly does the Ktheme theme-schema dependency cover?** This repo vendors
    `@kaleaon/ktheme-schema-cli` 1.0.0 and runs it via `npm run test:schema`, and the layout
-   contract is pinned to Ktheme main head `77ba4bf0` (2026-11-29; file last
-   changed in K12, `46e75094`). The clone's docs do not record a
+   contract is pinned to Ktheme main head `4289c2b7` (2026-11-30; file last
+   changed in K19, `4289c2b7`). The clone's docs do not record a
    Ktheme PR #134 or state which CleverFerret artifacts the canonical theme schema validates
    (packs? portable theme JSON? catalog parity?). Needs a note here once confirmed against
    Ktheme, so the schema's authority boundary is written down next to the layout contract's.

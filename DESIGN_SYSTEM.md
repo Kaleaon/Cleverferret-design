@@ -91,11 +91,11 @@ in `README.md`, `design-notes/sync-log.md` and `design-notes/android-layout-pari
   [Ktheme universal layout standards v1](https://github.com/Kaleaon/Ktheme/blob/main/docs/universal-layout-standards.md).
   The published contract is mirrored verbatim at `docs/standards/layouts.v1.json`;
   `tests/verify_layout_contract.js` pins its SHA-256
-  (`1c40308f…`) and checks every layout's corner tokens, type family, surface treatment and
+  (`d69ebe10…`) and checks every layout's corner tokens, type family, surface treatment and
   the LCARS frame geometry against it. Source: Ktheme main head
-  `38072b352ca0c371a51eea901d9882b87b9aad74` (K14, 2026-11-29);
-  `layouts.v1.json` itself last changed in K12
-  (`46e7509479ff334b1cd7965ca63506bf3931ce8a`, minimum-type floor 10 → 20),
+  `4289c2b7ebbff67b4ccbc95a28fc085f8b3ba509` (K19, 2026-11-30);
+  `layouts.v1.json` itself last changed in K19
+  (`4289c2b7ebbff67b4ccbc95a28fc085f8b3ba509`, type-scale + motion tokens drafted),
   superseding the PR #111 / `e50b86d8…` pin.
 - **Theme schema.** `package.json` carries the vendored `@kaleaon/ktheme-schema-cli` 1.0.0
   (`vendor/kaleaon-ktheme-schema-cli-1.0.0.tgz`); `npm run test:schema`
