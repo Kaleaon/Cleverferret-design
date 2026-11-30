@@ -33,8 +33,7 @@ The native frame derives outer radii 94 × 30dp from rail 76dp, bar 12dp and inn
 Its two inner/outer curve centers are `(94, 86)` and `(94, 150)`, matching the prototype.
 The shared scaffold reserves measured player/feedback rows and respects system safe insets.
 Shared media corner/elevation tokens extend the selected shapes to routed screens and controls.
-The native production palette registry retains 22 existing palettes; the prototype has 35
-packs and eight effect packs. Choosing a native sweep pairs it with the user's palette and
+The native production palette registry retains 22 existing palettes; the prototype has 39 packs and eight effect packs. Choosing a native sweep pairs it with the user's palette and
 is labeled LCARS-inspired. Palette/effect equivalence is not implied by layout parity.
 
 ## Validation evidence and limits

@@ -21,7 +21,7 @@ system: theme tokens, an interactive 20-screen prototype, and the library-manage
 From `design-notes/design-language.md` — these govern every decision below:
 
 1. **Three independent layers.** A theme is a layout pack × a colour pack × an effect pack
-   (7 × 35 × 8 = 1,960 combinations). A layout never locks a palette; a palette never chooses
+   (7 × 39 × 8 = 2,184 combinations). A layout never locks a palette; a palette never chooses
    navigation.
 2. **Metal is the signature.** Each colour pack has one reference four-stop brush
    (shadow 0, base .45, highlight .85, shimmer 1). UI text and CTA brushes are corrected
@@ -112,20 +112,21 @@ in `README.md`, `design-notes/sync-log.md` and `design-notes/android-layout-pari
   status tokens, player tokens, and reader page tints (Day / Sepia / Night).
 - **How a Ktheme theme maps into CleverFerret.** Pick the layout ID (one of the seven
   contract IDs: compose, terminal, sweep, tiles, glass, rules, press), the colour pack (one
-  of the 35 pack IDs in `PALETTES`, organised in five families: Terminal & Neon, Console &
+  of the 39 pack IDs in `PALETTES`, organised in five families: Terminal & Neon, Console &
   Amber, Metal & Jewel, Daylight, Accessibility), and an effect pack (flat, sheen, shimmer,
   neon, glass, architect, grain, prism). `CF.resolve()` then derives every surface, brush and
   token, correcting contrast as it goes. Legacy native names map onto contract IDs:
   `Compose` → `compose`, `Lcars` → `sweep`, `Metro` → `tiles`; unknown IDs default to
   `compose` (per `android-layout-parity.md`).
 
-### Colour packs (35)
+### Colour packs (39)
 
 Every pack in `PALETTES` (`docs/cf-system.js`), by family, with the
 root Ktheme theme it tracks. `PALETTES` itself is the source of truth;
-this table is generated from it (queue K13, `k13-cf-catalog.py`), so a
+this table is generated from it (queue K13, `k13-cf-catalog.py`;
+refreshed for 39 packs by queue D15, `d15-catalog.py`), so a
 pack added to the code without a row here means the generator was not
-re-run. Counts: 35 packs × 7 layouts × 8 effects = 1,960 combinations.
+re-run. Counts: 39 packs × 7 layouts × 8 effects = 2,184 combinations.
 
 | Pack | Display name | Family | Ktheme source |
 | --- | --- | --- | --- |
@@ -134,6 +135,8 @@ re-run. Counts: 35 packs × 7 layouts × 8 effects = 1,960 combinations.
 | `metro` | Windows Phone Metro | Terminal & Neon | `windows-phone-metro.json` |
 | `metro_cyan` | Metro Cyan | Terminal & Neon | `metro-cyan.json` |
 | `metro_magenta` | Metro Magenta | Terminal & Neon | PALETTES-table only (mockup-only, X1 — no canonical file) |
+| `material_design_dark` | Material Design 3 Dark | Terminal & Neon | `material-design-dark.json` |
+| `liquid_glass_dark` | Liquid Glass Dark | Terminal & Neon | `liquid-glass-dark.json` |
 | `metro_zune` | Metro Zune Orange | Terminal & Neon | PALETTES-table only (minted file in linkpoint-design; X3) |
 | `aurora` | Aurora Glass Night | Terminal & Neon | `aurora-glass-night.json` |
 | `slatec` | Slate Cyan | Terminal & Neon | `slate-cyan.json` |
@@ -162,14 +165,10 @@ re-run. Counts: 35 packs × 7 layouts × 8 effects = 1,960 combinations.
 | `nouveau` | Art Nouveau | Daylight | `art-nouveau.json` |
 | `calm` | Calm Clinical | Daylight | `calm-clinical.json` |
 | `solarpunk` | Solarpunk Civic | Daylight | `solarpunk-civic.json` |
+| `material_design` | Material Design 3 | Daylight | `material-design.json` |
+| `liquid_glass` | Liquid Glass | Daylight | `liquid-glass.json` |
 | `eink` | E-Ink Monochrome | Accessibility | CleverFerret-only (no Ktheme source) |
 | `contrast` | High Contrast | Accessibility | CleverFerret-only (no Ktheme source) |
-- **Known drift (decision still open).** Seven of the ten packs that exist in both this repo and
-  the app's `CFTokens.kt` have different primary/background pairs — but the `CFTokens.kt` side is
-  still the 2026-10-11 sync, while the spec side now tracks Ktheme's PALETTES table (D6/D7:
-  LCARS primary #FF9900, Metro background #000000), so re-check against the current app repo
-  before treating the count as final. See the table and the
-  suggested generator fix in `design-notes/sync-log.md`, and the open questions doc.
 
 ## Foundations
 

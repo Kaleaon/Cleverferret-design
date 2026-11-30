@@ -6,7 +6,7 @@ How CleverFerret looks and behaves, and where each part lives in code. The value
 ## Principles
 
 1. **Three independent layers.** A theme is a layout pack × a colour pack × an effect pack
-   (7 × 35 × 8 = 1,960). A layout never locks a palette; a palette never chooses navigation.
+   (7 × 39 × 8 = 2,184). A layout never locks a palette; a palette never chooses navigation.
 2. **Metal is the signature.** Each pack has one reference four-stop brush (shadow 0, base .45,
    highlight .85, shimmer 1). UI text and CTA brushes are corrected separately so labels remain
    legible throughout the gradient. Flat LCARS omits effects; Press uses a quiet solid CTA.

@@ -184,6 +184,14 @@
       "Metro Magenta",
       "000000 141414 282828 FFFFFF B3B3B3 E0115F FFFFFF A00040 FFFFFF D80073 E0115F 404040 FF3366",
     ],
+    material_design_dark: [
+      "Material Design 3 Dark",
+      "141218 141218 49454F E6E0E9 CAC4D0 D0BCFF 381E72 4F378B EADDFF CCC2DC EFB8C8 49454F F2B8B5",
+    ],
+    liquid_glass_dark: [
+      "Liquid Glass Dark",
+      "000000 000000 1C1C1E FFFFFF EBEBF5 0091FF 000000 002C4C 5CB8FF 6D7CFF 00D2E0 2C2C2E FF4245",
+    ],
     metro_zune: [
       "Metro Zune Orange",
       "000000 000000 242424 FFFFFF CCCCCC D83B01 FFFFFF 8F2700 FFFFFF CCCCCC 999999 333333 E81123",
@@ -301,6 +309,16 @@
       "F2FBF4 FBFFFC E2F2E8 224231 456355 26A258 000000 BFEFD0 0E3F20 3595D2 BD8211 B3D0BF BA1A1A",
       1,
     ],
+    material_design: [
+      "Material Design 3",
+      "FEF7FF FEF7FF E7E0EC 1D1B20 49454F 6750A4 FFFFFF EADDFF 21005D 625B71 7D5260 CAC4D0 B3261E",
+      1,
+    ],
+    liquid_glass: [
+      "Liquid Glass",
+      "FFFFFF FFFFFF F2F2F7 000000 3C3C43 1E6EF4 FFFFFF E4EEFE 092149 564ADE 008198 C7C7CC E9152D",
+      1,
+    ],
     // Accessibility packs, from CFTokens.kt (EInkTokens, HighContrastTokens).
     eink: [
       "E-Ink Monochrome",
@@ -321,6 +339,8 @@
         "metro",
         "metro_cyan",
         "metro_magenta",
+        "material_design_dark",
+        "liquid_glass_dark",
         "metro_zune",
         "aurora",
         "slatec",
@@ -356,7 +376,18 @@
         "burgundy",
       ],
     ],
-    ["Daylight", ["aero", "paper", "nouveau", "calm", "solarpunk"]],
+    [
+      "Daylight",
+      [
+        "aero",
+        "paper",
+        "nouveau",
+        "calm",
+        "solarpunk",
+        "material_design",
+        "liquid_glass",
+      ],
+    ],
     ["Accessibility", ["eink", "contrast"]],
   ];
   // Metal brush stops [shadow, base, highlight, shimmer]. CFTokens.kt verbatim where the pack exists there.
