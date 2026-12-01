@@ -112,4 +112,4 @@ Pages source once:
 - Calibre plugins: [Kaleaon/calibre_plugins](https://github.com/Kaleaon/calibre_plugins)
 - Palette and layout reference: Kaleaon/linkpoint-design, Kaleaon/Ktheme
 
-The seven layouts follow [Ktheme universal layout standards v1](https://github.com/Kaleaon/Ktheme/blob/main/docs/universal-layout-standards.md). The published contract is mirrored at `docs/standards/layouts.v1.json`; `node tests/verify_layout_contract.js` verifies token and geometry parity. Its source is Ktheme main head `4289c2b7ebbff67b4ccbc95a28fc085f8b3ba509` (K19, 2026-11-30; the file itself last changed in K19, `4289c2b7ebbff67b4ccbc95a28fc085f8b3ba509`).
+The seven layouts follow [Ktheme universal layout standards v1](https://github.com/Kaleaon/Ktheme/blob/main/docs/universal-layout-standards.md). The published contract is mirrored at `docs/standards/layouts.v1.json`; `node tests/verify_layout_contract.js` verifies token and geometry parity. Its source is Ktheme main head `0046c2d48a8894af018dd9bfb715da89b29a29ba` (K23, 2026-11-30; the file itself last changed in K23, `0046c2d48a8894af018dd9bfb715da89b29a29ba`).
