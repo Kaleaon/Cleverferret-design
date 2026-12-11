@@ -6381,14 +6381,25 @@
           this.resizeObserver = new ResizeObserver(this.observeSize);
           this.resizeObserver.observe(document.querySelector('.phone-frame'));
           this.observeSize();
-          this.iv = setInterval(() => this.tick(), 1000);
+          this.onVis = () => this.syncTick();
+          document.addEventListener('visibilitychange', this.onVis);
+          this.syncTick();
         }
-        componentWillUnmount() { this.resizeObserver?.disconnect(); clearInterval(this.iv); clearTimeout(this.tt); clearTimeout(this.lt); if (this.onMsg) window.removeEventListener('message', this.onMsg); }
+        componentWillUnmount() { this.resizeObserver?.disconnect(); clearInterval(this.iv); this.iv = null; clearTimeout(this.tt); clearTimeout(this.lt); if (this.onMsg) window.removeEventListener('message', this.onMsg); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); }
 
+        needsTick(s = this.state) {
+          return !!(s.playing || s.vplaying || Object.values(s.downloads).some(v => typeof v === 'number'));
+        }
+        syncTick(s = this.state) {
+          const want = !(typeof document !== 'undefined' && document.hidden) && this.needsTick(s);
+          if (want && !this.iv) this.iv = setInterval(() => this.tick(), 1000);
+          else if (!want && this.iv) { clearInterval(this.iv); this.iv = null; }
+        }
         tick() {
+          if (typeof document !== 'undefined' && document.hidden) { this.syncTick(); return; }
           const S = this.state;
           const dlActive = Object.entries(S.downloads).filter(([, v]) => typeof v === 'number');
-          if (!S.playing && !S.vplaying && !dlActive.length) return;
+          if (!S.playing && !S.vplaying && !dlActive.length) { this.syncTick(S); return; }
           const patch = {};
           if (S.playing) {
             const d = byId(S.now).dur || 3600;
@@ -6466,6 +6477,7 @@
 
         renderVals() {
           const S = this.state;
+          this.syncTick(S);
           const screen = S.stack.length ? S.stack[S.stack.length - 1] : S.tab;
           const pushed = S.stack.length > 0;
           const want = screen === 'themes' && S.pending ? S.pending : S.theme;
@@ -6483,391 +6495,471 @@
           const showMini = !pushed && !immersive;
           const qOnPri = R.qOnPri, glowC = R.glowC;
 
-          const vars = {
-            ...R.vars,
-            '--shB': sweep ? CF.px(R.frame.footer) : tabsNav ? '80px' : tiles ? '64px' : '0px',
-            '--shL': sweep ? CF.px(R.frame.rail) : side ? '72px' : '0px', '--shT': sweep ? CF.px(R.frame.shellTop) : tiles ? '104px' : '0px', '--shR': '0px', '--shRad': sweep ? CF.px(R.frame.inner) + ' 0 0 0' : '0',
-            '--shBg': sweep ? (R.bgimg + c.bg) : 'transparent', '--lcTitle': priText,
-            '--appbg': screen === 'video' ? '#000' : sweep ? c.bg : R.vars['--pbg'],
-            '--sbbg': screen === 'video' ? '#000' : sweep ? c.bg : 'transparent', '--sbink': screen === 'video' ? '#fff' : c.ink,
-            '--tbd': sweep || tiles ? 'none' : 'flex', '--ptbd': tiles ? 'none' : 'flex', '--srchL': tiles ? '16px' : '4px',
-            '--qh': tiles ? 'clamp(96px, 30cqw, 160px)' : '80px', '--qar': 'auto',
-            '--scrollTop': sweep ? '14px' : '0px', '--px': sweep ? '12px' : '16px', '--ppx': sweep ? '12px' : '24px', '--mpx': sweep ? '8px' : '12px',
-            '--lcd': sweep ? 'block' : 'none', '--subd': sweep ? 'none' : 'block', '--hflex': sweep ? 'none' : '1', '--hgap': sweep ? '4px' : '0px', '--hsz': sweep ? '15px' : '17px', '--htc': sweep ? priText : c.ink,
-            '--heroGap': sweep ? '12px' : '16px', '--heroPad': sweep ? '12px' : '16px',
-            '--fmtCols': sweep || side ? 3 : 4, '--fgap': sweep ? '3px' : L.qgap, '--fmtH': sweep ? '46px' : '64px', '--fmtPad': sweep ? '6px 7px' : '10px', '--fmtDir': sweep ? 'column-reverse' : 'column', '--fmtLblAlign': sweep ? 'flex-end' : 'flex-start', '--fmtNum': sweep ? priText : c.ink,
-            '--ccW': sweep ? '236px' : '268px', '--toastB': showMini ? '84px' : '16px',
-            '--eqAnim': R.motionOn && S.playing ? 'cfEq .9s ease-in-out infinite' : 'none',
-          };
+          const isVideo = screen === 'video';
+          const eqOn = R.motionOn && S.playing;
+          const varsKey = `${sweep ? 1 : 0}${tiles ? 1 : 0}${side ? 1 : 0}${tabsNav ? 1 : 0}${isVideo ? 1 : 0}${showMini ? 1 : 0}${eqOn ? 1 : 0}`;
+          let vars;
+          if (this._varsR === R && this._varsKey === varsKey && this._varsCache) {
+            vars = this._varsCache;
+          } else {
+            vars = {
+              ...R.vars,
+              '--shB': sweep ? CF.px(R.frame.footer) : tabsNav ? '80px' : tiles ? '64px' : '0px',
+              '--shL': sweep ? CF.px(R.frame.rail) : side ? '72px' : '0px', '--shT': sweep ? CF.px(R.frame.shellTop) : tiles ? '104px' : '0px', '--shR': '0px', '--shRad': sweep ? CF.px(R.frame.inner) + ' 0 0 0' : '0',
+              '--shBg': sweep ? (R.bgimg + c.bg) : 'transparent', '--lcTitle': priText,
+              '--appbg': isVideo ? '#000' : sweep ? c.bg : R.vars['--pbg'],
+              '--sbbg': isVideo ? '#000' : sweep ? c.bg : 'transparent', '--sbink': isVideo ? '#fff' : c.ink,
+              '--tbd': sweep || tiles ? 'none' : 'flex', '--ptbd': tiles ? 'none' : 'flex', '--srchL': tiles ? '16px' : '4px',
+              '--qh': tiles ? 'clamp(96px, 30cqw, 160px)' : '80px', '--qar': 'auto',
+              '--scrollTop': sweep ? '14px' : '0px', '--px': sweep ? '12px' : '16px', '--ppx': sweep ? '12px' : '24px', '--mpx': sweep ? '8px' : '12px',
+              '--lcd': sweep ? 'block' : 'none', '--subd': sweep ? 'none' : 'block', '--hflex': sweep ? 'none' : '1', '--hgap': sweep ? '4px' : '0px', '--hsz': sweep ? '15px' : '17px', '--htc': sweep ? priText : c.ink,
+              '--heroGap': sweep ? '12px' : '16px', '--heroPad': sweep ? '12px' : '16px',
+              '--fmtCols': sweep || side ? 3 : 4, '--fgap': sweep ? '3px' : L.qgap, '--fmtH': sweep ? '46px' : '64px', '--fmtPad': sweep ? '6px 7px' : '10px', '--fmtDir': sweep ? 'column-reverse' : 'column', '--fmtLblAlign': sweep ? 'flex-end' : 'flex-start', '--fmtNum': sweep ? priText : c.ink,
+              '--ccW': sweep ? '236px' : '268px', '--toastB': showMini ? '84px' : '16px',
+              '--eqAnim': eqOn ? 'cfEq .9s ease-in-out infinite' : 'none',
+            };
+            this._varsR = R;
+            this._varsKey = varsKey;
+            this._varsCache = vars;
+          }
 
           // ── Prototype panel ──
           const themeName = `${L.name} / ${P.name}`;
           const clampNote = P.clamp ? P.clamp.why : '';
           const jumpList = SCREENS.map(s => ({ name: s.name, group: s.group, current: screen === s.id ? 'page' : undefined, pick: () => this.goto(s.id) }));
           const jumpGroups = [...new Set(SCREENS.map(s => s.group))].map(name => ({ name, items: jumpList.filter(j => j.group === name) }));
-          const layoutOpts = Object.entries(LAYOUTS).map(([id, l]) => ({ id, name: l.name }));
-          const paletteGroups = FAMILIES.map(([name, ids]) => ({ name, opts: ids.map(id => ({ id, name: PALETTES[id][0] })) }));
-          const effectOpts = Object.entries(EFFECTS).map(([id, e]) => ({ id, name: e.name }));
+          const layoutOpts = this._layoutOpts || (this._layoutOpts = Object.entries(LAYOUTS).map(([id, l]) => ({ id, name: l.name })));
+          const paletteGroups = this._paletteGroups || (this._paletteGroups = FAMILIES.map(([name, ids]) => ({ name, opts: ids.map(id => ({ id, name: PALETTES[id][0] })) })));
+          const effectOpts = this._effectOpts || (this._effectOpts = Object.entries(EFFECTS).map(([id, e]) => ({ id, name: e.name })));
 
           // ── Shared item helpers ──
           const pctOf = p => Math.round((p || 0) * 100);
-          const cardItem = it => ({ ...it, kind: kindU(it.kind), open: () => this.start(it), detail: () => this.openDetail(it), bar: { width: pctOf(it.p) + '%' },
-            c196: cover(it, 136, coverH(it, 136) > 196 ? 196 : coverH(it, 136)), c88: cover(it, sweep ? 64 : 88, coverH(it, sweep ? 64 : 88), { bare: sweep }) });
-          const items = CONT.map(byId).map(cardItem);
           const heroIt = byId('fr');
-          const hero = { title: heroIt.title, author: heroIt.author, subtitle: heroIt.subtitle, pct: pctOf(heroIt.p), bar: { width: Math.max(2, pctOf(heroIt.p)) + '%' }, detail: () => this.openDetail(heroIt),
-            cover: cover(heroIt, sweep || side ? 72 : 96, sweep || side ? 104 : 140) };
-
-          const quickDefs = [['qr_code_scanner', 'Scan', () => this.say('Scanner · point at an ISBN barcode')], ['inventory_2', 'Inbox', () => this.goto('inbox')], ['sell', 'Tags', () => this.goto('tags')], ['cast', 'Plex', () => this.say('Plex · Living Room connected')], ['download', 'Offline', () => this.nav('downloads')], ['query_stats', 'Stats', () => this.goto('stats')]];
-          const quick = quickDefs.map(([icon, label, pick]) => ({ icon, label, pick }));
+          let items = [], hero = {}, quick = [];
+          if (screen === 'home') {
+            const cardItem = it => ({ ...it, kind: kindU(it.kind), open: () => this.start(it), detail: () => this.openDetail(it), bar: { width: pctOf(it.p) + '%' },
+              c196: cover(it, 136, coverH(it, 136) > 196 ? 196 : coverH(it, 136)), c88: cover(it, sweep ? 64 : 88, coverH(it, sweep ? 64 : 88), { bare: sweep }) });
+            items = CONT.map(byId).map(cardItem);
+            hero = { title: heroIt.title, author: heroIt.author, subtitle: heroIt.subtitle, pct: pctOf(heroIt.p), bar: { width: Math.max(2, pctOf(heroIt.p)) + '%' }, detail: () => this.openDetail(heroIt),
+              cover: cover(heroIt, sweep || side ? 72 : 96, sweep || side ? 104 : 140) };
+            const quickDefs = [['qr_code_scanner', 'Scan', () => this.say('Scanner · point at an ISBN barcode')], ['inventory_2', 'Inbox', () => this.goto('inbox')], ['sell', 'Tags', () => this.goto('tags')], ['cast', 'Plex', () => this.say('Plex · Living Room connected')], ['download', 'Offline', () => this.nav('downloads')], ['query_stats', 'Stats', () => this.goto('stats')]];
+            quick = quickDefs.map(([icon, label, pick]) => ({ icon, label, pick }));
+          }
 
           // ── Library ──
-          const formats = FORMATS.map(([name, n, k]) => { const f = FILTERS.find(x => x[1] === k); return { name, count: fmtCount(n), aria: `${name}, ${n} items`,
-            pick: () => { if (f) { this.setState({ filter: f[0], query: '' }); this.push('search'); } else this.say(`${name} · ${n} items · opens the ${name.toLowerCase()} library`); } }; });
-          const srcList = SOURCES.map(([id, label, desc, st0]) => { const st = S.sources[id] || st0; const [tok, icon, lab] = SRC_ST[st]; return { label, desc: st === 'online' && id === 'jelly' ? 'Connected · 26 movies' : desc, icon, stLabel: lab,
-            iconSt: { color: R.status[tok], fontSize: '22px' }, stSt: { color: R.status[tok] }, canRetry: st === 'offline',
-            retry: () => { this.setState(s => ({ sources: { ...s.sources, [id]: 'syncing' } })); setTimeout(() => this.setState(s => ({ sources: { ...s.sources, [id]: 'online' } })), 1400); } }; });
-          const offline = srcList.filter(s => s.canRetry).length;
+          const offline = SOURCES.reduce((n, [id, , , st0]) => n + ((S.sources[id] || st0) === 'offline' ? 1 : 0), 0);
+          let formats = [], srcList = [];
+          if (screen === 'library') {
+            formats = FORMATS.map(([name, n, k]) => { const f = FILTERS.find(x => x[1] === k); return { name, count: fmtCount(n), aria: `${name}, ${n} items`,
+              pick: () => { if (f) { this.setState({ filter: f[0], query: '' }); this.push('search'); } else this.say(`${name} · ${n} items · opens the ${name.toLowerCase()} library`); } }; });
+            srcList = SOURCES.map(([id, label, desc, st0]) => { const st = S.sources[id] || st0; const [tok, icon, lab] = SRC_ST[st]; return { label, desc: st === 'online' && id === 'jelly' ? 'Connected · 26 movies' : desc, icon, stLabel: lab,
+              iconSt: { color: R.status[tok], fontSize: '22px' }, stSt: { color: R.status[tok] }, canRetry: st === 'offline',
+              retry: () => { this.setState(s => ({ sources: { ...s.sources, [id]: 'syncing' } })); setTimeout(() => this.setState(s => ({ sources: { ...s.sources, [id]: 'online' } })), 1400); } }; });
+          }
 
           // ── Discover ──
-          const shelfCard = (it, w) => ({ title: it.title, kind: it.kind, w: w + 'px', open: () => this.openDetail(it), cv: cover(it, w, Math.round(w * 1.42)) });
-          const heroShelf = ['tm', 'fr', 'oc', 'ar'].map(byId).map(it => shelfCard(it, sweep ? 110 : 140));
-          const shelves = [['Trending', 'Popular across your servers', ['rl', 'kb', 'hf', 'tb']], ['New this week', 'Fresh from OPDS, Plex and Reddit', ['oc', 'ar', 'dr', 'phm']]].map(([title, sub, ids]) => ({ title, sub,
-            all: () => { this.setState({ query: '', filter: 'All' }); this.push('search'); }, items: ids.map(byId).map(it => shelfCard(it, sweep ? 92 : 110)) }));
+          let heroShelf = [], shelves = [];
+          if (screen === 'discover') {
+            const shelfCard = (it, w) => ({ title: it.title, kind: it.kind, w: w + 'px', open: () => this.openDetail(it), cv: cover(it, w, Math.round(w * 1.42)) });
+            heroShelf = ['tm', 'fr', 'oc', 'ar'].map(byId).map(it => shelfCard(it, sweep ? 110 : 140));
+            shelves = [['Trending', 'Popular across your servers', ['rl', 'kb', 'hf', 'tb']], ['New this week', 'Fresh from OPDS, Plex and Reddit', ['oc', 'ar', 'dr', 'phm']]].map(([title, sub, ids]) => ({ title, sub,
+              all: () => { this.setState({ query: '', filter: 'All' }); this.push('search'); }, items: ids.map(byId).map(it => shelfCard(it, sweep ? 92 : 110)) }));
+          }
 
           // ── Downloads ──
-          const dlEntries = Object.entries(S.downloads).filter(([id]) => byId(id));
-          const dlRow = (id, st) => { const it = byId(id); const done = st === 'done';
-            const [tok, icon, label] = done ? ['completed', 'check_circle', 'On device · ' + it.size] : st === 'failed' ? ['failed', 'error', 'Download failed'] : st === 'outdated' ? ['outdated', 'update', '8 new chapters'] : typeof st === 'number' ? ['downloading', 'downloading', 'Downloading · ' + st + '%'] : ['ongoing', 'pause_circle', 'Paused · ' + Math.abs(st) + '%'];
-            return { id, title: it.title, kind: kindU(it.kind), stSt: { color: R.status[tok] }, stIcon: icon, stLabel: label, cv: cover(it, 48, LISTEN.includes(it.kind) ? 48 : 66),
-              open: () => this.openDetail(it), removeLabel: 'Remove ' + it.title + ' from device',
-              remove: () => { this.setState(s => { const d = { ...s.downloads }; delete d[id]; return { downloads: d }; }); this.say('Removed ' + it.title + ' from device'); },
-              pct: typeof st === 'number' ? st : 0, bar: { width: (typeof st === 'number' ? st : st === 'failed' ? 30 : 0) + '%', background: R.status[tok] } }; };
-          const dlDone = dlEntries.filter(([, v]) => v === 'done').map(([id, v]) => dlRow(id, v));
-          const dlActive = dlEntries.filter(([, v]) => v !== 'done').map(([id, v]) => {
-            const r = dlRow(id, v);
-            const running = typeof v === 'number' && v >= 0;
-            if (v === 'failed') return { ...r, actLabel: 'Retry download', actIcon: 'refresh', act: () => this.setState(s => ({ downloads: { ...s.downloads, [id]: 0 } })) };
-            if (v === 'outdated') return { ...r, actLabel: 'Update ' + r.title, actIcon: 'sync', act: () => { this.setState(s => ({ downloads: { ...s.downloads, [id]: 'done' } })); this.say(r.title + ' updated · 8 chapters'); } };
-            return { ...r, actLabel: running ? 'Pause download' : 'Resume download', actIcon: running ? 'pause' : 'play_arrow', act: () => this.setState(s => ({ downloads: { ...s.downloads, [id]: -s.downloads[id] || (running ? -0.0001 : 0) } })) };
-          });
-          const groups = [['Audio', ['Audiobook', 'Podcast', 'Music'], c.pri], ['Books & comics', ['Book', 'Comic', 'Web Fiction'], c.sec], ['Video', ['Movie', 'TV', 'Video'], c.sec2]];
-          const storeSegs = groups.map(([label, kinds, col]) => { const v = dlEntries.filter(([id, st]) => st === 'done' && kinds.includes(byId(id).kind)).reduce((a, [id]) => a + mb(byId(id).size), 0); return { label, v, col }; }).concat([{ label: 'Other apps', v: 31.2 * 1024, col: rgba(c.ink, .35) }]);
-          const cap = 64 * 1024, usedAll = storeSegs.reduce((a, s) => a + s.v, 0), ours = usedAll - 31.2 * 1024;
-          const segs = storeSegs.filter(s => s.v > 0).map(s => ({ label: s.label, size: fmtMb(s.v), st: { width: Math.max(1.5, s.v / cap * 100) + '%', background: s.col, flex: 'none' }, dot: { width: '8px', height: '8px', borderRadius: '2px', background: s.col, flex: 'none' } }));
+          let dlDone = [], dlActive = [], segs = [], cap = 64 * 1024, usedAll = 31.2 * 1024, ours = 0;
+          if (screen === 'downloads') {
+            const dlEntries = Object.entries(S.downloads).filter(([id]) => byId(id));
+            const dlRow = (id, st) => { const it = byId(id); const done = st === 'done';
+              const [tok, icon, label] = done ? ['completed', 'check_circle', 'On device · ' + it.size] : st === 'failed' ? ['failed', 'error', 'Download failed'] : st === 'outdated' ? ['outdated', 'update', '8 new chapters'] : typeof st === 'number' ? ['downloading', 'downloading', 'Downloading · ' + st + '%'] : ['ongoing', 'pause_circle', 'Paused · ' + Math.abs(st) + '%'];
+              return { id, title: it.title, kind: kindU(it.kind), stSt: { color: R.status[tok] }, stIcon: icon, stLabel: label, cv: cover(it, 48, LISTEN.includes(it.kind) ? 48 : 66),
+                open: () => this.openDetail(it), removeLabel: 'Remove ' + it.title + ' from device',
+                remove: () => { this.setState(s => { const d = { ...s.downloads }; delete d[id]; return { downloads: d }; }); this.say('Removed ' + it.title + ' from device'); },
+                pct: typeof st === 'number' ? st : 0, bar: { width: (typeof st === 'number' ? st : st === 'failed' ? 30 : 0) + '%', background: R.status[tok] } }; };
+            dlDone = dlEntries.filter(([, v]) => v === 'done').map(([id, v]) => dlRow(id, v));
+            dlActive = dlEntries.filter(([, v]) => v !== 'done').map(([id, v]) => {
+              const r = dlRow(id, v);
+              const running = typeof v === 'number' && v >= 0;
+              if (v === 'failed') return { ...r, actLabel: 'Retry download', actIcon: 'refresh', act: () => this.setState(s => ({ downloads: { ...s.downloads, [id]: 0 } })) };
+              if (v === 'outdated') return { ...r, actLabel: 'Update ' + r.title, actIcon: 'sync', act: () => { this.setState(s => ({ downloads: { ...s.downloads, [id]: 'done' } })); this.say(r.title + ' updated · 8 chapters'); } };
+              return { ...r, actLabel: running ? 'Pause download' : 'Resume download', actIcon: running ? 'pause' : 'play_arrow', act: () => this.setState(s => ({ downloads: { ...s.downloads, [id]: -s.downloads[id] || (running ? -0.0001 : 0) } })) };
+            });
+            const groups = [['Audio', ['Audiobook', 'Podcast', 'Music'], c.pri], ['Books & comics', ['Book', 'Comic', 'Web Fiction'], c.sec], ['Video', ['Movie', 'TV', 'Video'], c.sec2]];
+            const storeSegs = groups.map(([label, kinds, col]) => { const v = dlEntries.filter(([id, st]) => st === 'done' && kinds.includes(byId(id).kind)).reduce((a, [id]) => a + mb(byId(id).size), 0); return { label, v, col }; }).concat([{ label: 'Other apps', v: 31.2 * 1024, col: rgba(c.ink, .35) }]);
+            usedAll = storeSegs.reduce((a, s) => a + s.v, 0);
+            ours = usedAll - 31.2 * 1024;
+            segs = storeSegs.filter(s => s.v > 0).map(s => ({ label: s.label, size: fmtMb(s.v), st: { width: Math.max(1.5, s.v / cap * 100) + '%', background: s.col, flex: 'none' }, dot: { width: '8px', height: '8px', borderRadius: '2px', background: s.col, flex: 'none' } }));
+          }
 
           // ── Settings ──
-          const settingsGroups = SETTINGS.map(([title, rows]) => ({ title, rows: rows.map(r => ({ icon: r[0], title: r[1], sub: r[2], trail: r[3] ? 'chevron_right' : 'open_in_new',
-            pick: () => r[3] ? (TABS.includes(r[3]) ? this.nav(r[3]) : this.goto(r[3])) : this.say(r[1] + ' · opens in the full app') })) }));
+          let settingsGroups = [];
+          if (screen === 'settings') {
+            settingsGroups = SETTINGS.map(([title, rows]) => ({ title, rows: rows.map(r => ({ icon: r[0], title: r[1], sub: r[2], trail: r[3] ? 'chevron_right' : 'open_in_new',
+              pick: () => r[3] ? (TABS.includes(r[3]) ? this.nav(r[3]) : this.goto(r[3])) : this.say(r[1] + ' · opens in the full app') })) }));
+          }
 
           // ── Theme studio ──
-          const dirty = !!S.pending && !SAME_THEME(S.pending, S.theme);
-          const studioBase = S.pending || S.theme;
-          const setP = (k, v) => () => this.setState(s => { const pending = { ...(s.pending || s.theme), [k]: v }; return { pending: SAME_THEME(pending, s.theme) ? null : pending }; });
-          const studioTabs = [['layout', 'Layout'], ['colour', 'Colour'], ['effects', 'Effects']].map(([id, name]) => ({ name, on: S.studioTab === id, pick: () => this.setState({ studioTab: id }) }));
-          const cardBase = on => ({ display: 'flex', alignItems: 'center', gap: '12px', padding: on ? '11px' : '12px', textAlign: 'left', borderRadius: 'var(--rt)', background: sweep ? c.surf2 : c.surf, border: on ? `2px solid ${c.pri}` : `1px solid ${c.outv}`, boxShadow: on ? 'var(--ctash)' : 'none' });
-          const layoutCards = Object.entries(LAYOUTS).map(([id, l]) => { const on = studioBase.layout === id; return { name: l.name, desc: l.desc, on, pick: setP('layout', id), st: cardBase(on),
-            nameSt: { font: `700 13px/1.3 ${l.dff}`, color: c.ink, textTransform: l.tt, letterSpacing: l.tt === 'uppercase' ? '.08em' : '0' },
-            shape: { width: '36px', height: '36px', flex: 'none', background: id === 'sweep' ? `linear-gradient(${c.pri},${c.pri}) 0 0/100% 10px no-repeat, linear-gradient(${c.pri},${c.pri}) 0 0/10px 100% no-repeat` : id === 'tiles' ? `linear-gradient(${c.pri},${c.pri}) 0 0/48% 48% no-repeat, linear-gradient(${c.sec},${c.sec}) 100% 0/48% 48% no-repeat, linear-gradient(${c.sec2},${c.sec2}) 0 100%/48% 48% no-repeat, linear-gradient(${c.pri},${c.pri}) 100% 100%/48% 48% no-repeat` : c.surf2,
-              borderRadius: id === 'sweep' ? '14px 0 0 0' : CF.px(Math.min(l.rp, 14)), borderStyle: 'solid', borderColor: c.outv, borderWidth: id === 'rules' ? '1px 0 0 0' : id === 'press' ? '0 0 1px 0' : '0' } }; });
-          const palFamilies = FAMILIES.map(([name, keys]) => ({ name, cards: keys.map(k => { const p = CF.palette(k), on = studioBase.palette === k;
-            const sw = col => ({ width: '14px', height: '14px', borderRadius: '50%', background: col, boxShadow: `0 0 0 1px ${rgba(p.c.ink, .25)}`, flex: 'none' });
-            return { name: p.name, on, pick: setP('palette', k), aria: `${p.name}${p.clamp ? ', locks effects' : ''}`,
-              st: { display: 'flex', flexDirection: 'column', gap: '8px', padding: on ? '9px' : '10px', textAlign: 'left', borderRadius: 'var(--rt)', background: p.c.bg, border: on ? `2px solid ${p.c.pri}` : `1px solid ${p.c.outv}`, minWidth: 0 },
-              nameSt: { flex: 1, minWidth: 0, font: '900 12px/1.25 var(--dff)', color: p.c.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-              check: { fontSize: '16px', color: p.c.pri }, bar: { height: '24px', width: '100%', borderRadius: 'var(--rc)', background: gradOf(p.metal) },
-              s1: sw(p.c.pri), s2: sw(p.c.sec), s3: sw(p.c.surf2), s4: sw(p.c.surf),
-              badgeText: p.clamp ? 'LOCK' : 'AA', badge: { marginLeft: 'auto', padding: '2px 5px', borderRadius: '4px', font: '700 9px/1 "JetBrains Mono",monospace', letterSpacing: '.06em', color: p.c.ink2, border: `1px solid ${p.c.outv}` } }; }) }));
-          const studioP = CF.palette(studioBase.palette);
-          const effectCards = Object.entries(EFFECTS).map(([id, e]) => { const on = R.T.effect === id; return { name: e.name, desc: e.desc, on, pick: setP('effect', id), st: { ...cardBase(on), opacity: studioP.clamp && studioP.clamp.effect && id !== studioP.clamp.effect ? .5 : 1 },
-            chip: { width: '36px', height: '36px', flex: 'none', borderRadius: 'var(--ri)', background: e.cta ? R.grad : c.pri, boxShadow: e.glow ? `0 0 12px ${glowC}` : 'none', border: e.gborder ? `2px solid ${P.metal[2]}` : 'none' } }; });
-          const motionSeg = [['system', 'System'], ['on', 'On'], ['off', 'Off']].map(([id, name]) => ({ name, on: R.T.motion === id, pick: setP('motion', id) }));
-          const applySt = dirty ? {} : { background: c.surf2, color: c.ink2, boxShadow: 'none', cursor: 'default' };
+          let dirty = false, studioTabs = [], layoutCards = [], palFamilies = [], effectCards = [], motionSeg = [], applySt = {}, studioP = P;
+          if (screen === 'themes') {
+            dirty = !!S.pending && !SAME_THEME(S.pending, S.theme);
+            const studioBase = S.pending || S.theme;
+            const setP = (k, v) => () => this.setState(s => { const pending = { ...(s.pending || s.theme), [k]: v }; return { pending: SAME_THEME(pending, s.theme) ? null : pending }; });
+            studioTabs = [['layout', 'Layout'], ['colour', 'Colour'], ['effects', 'Effects']].map(([id, name]) => ({ name, on: S.studioTab === id, pick: () => this.setState({ studioTab: id }) }));
+            const cardBase = on => ({ display: 'flex', alignItems: 'center', gap: '12px', padding: on ? '11px' : '12px', textAlign: 'left', borderRadius: 'var(--rt)', background: sweep ? c.surf2 : c.surf, border: on ? `2px solid ${c.pri}` : `1px solid ${c.outv}`, boxShadow: on ? 'var(--ctash)' : 'none' });
+            layoutCards = Object.entries(LAYOUTS).map(([id, l]) => { const on = studioBase.layout === id; return { name: l.name, desc: l.desc, on, pick: setP('layout', id), st: cardBase(on),
+              nameSt: { font: `700 13px/1.3 ${l.dff}`, color: c.ink, textTransform: l.tt, letterSpacing: l.tt === 'uppercase' ? '.08em' : '0' },
+              shape: { width: '36px', height: '36px', flex: 'none', background: id === 'sweep' ? `linear-gradient(${c.pri},${c.pri}) 0 0/100% 10px no-repeat, linear-gradient(${c.pri},${c.pri}) 0 0/10px 100% no-repeat` : id === 'tiles' ? `linear-gradient(${c.pri},${c.pri}) 0 0/48% 48% no-repeat, linear-gradient(${c.sec},${c.sec}) 100% 0/48% 48% no-repeat, linear-gradient(${c.sec2},${c.sec2}) 0 100%/48% 48% no-repeat, linear-gradient(${c.pri},${c.pri}) 100% 100%/48% 48% no-repeat` : c.surf2,
+                borderRadius: id === 'sweep' ? '14px 0 0 0' : CF.px(Math.min(l.rp, 14)), borderStyle: 'solid', borderColor: c.outv, borderWidth: id === 'rules' ? '1px 0 0 0' : id === 'press' ? '0 0 1px 0' : '0' } }; });
+            palFamilies = FAMILIES.map(([name, keys]) => ({ name, cards: keys.map(k => { const p = CF.palette(k), on = studioBase.palette === k;
+              const sw = col => ({ width: '14px', height: '14px', borderRadius: '50%', background: col, boxShadow: `0 0 0 1px ${rgba(p.c.ink, .25)}`, flex: 'none' });
+              return { name: p.name, on, pick: setP('palette', k), aria: `${p.name}${p.clamp ? ', locks effects' : ''}`,
+                st: { display: 'flex', flexDirection: 'column', gap: '8px', padding: on ? '9px' : '10px', textAlign: 'left', borderRadius: 'var(--rt)', background: p.c.bg, border: on ? `2px solid ${p.c.pri}` : `1px solid ${p.c.outv}`, minWidth: 0 },
+                nameSt: { flex: 1, minWidth: 0, font: '900 12px/1.25 var(--dff)', color: p.c.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+                check: { fontSize: '16px', color: p.c.pri }, bar: { height: '24px', width: '100%', borderRadius: 'var(--rc)', background: gradOf(p.metal) },
+                s1: sw(p.c.pri), s2: sw(p.c.sec), s3: sw(p.c.surf2), s4: sw(p.c.surf),
+                badgeText: p.clamp ? 'LOCK' : 'AA', badge: { marginLeft: 'auto', padding: '2px 5px', borderRadius: '4px', font: '700 9px/1 "JetBrains Mono",monospace', letterSpacing: '.06em', color: p.c.ink2, border: `1px solid ${p.c.outv}` } }; }) }));
+            studioP = CF.palette(studioBase.palette);
+            effectCards = Object.entries(EFFECTS).map(([id, e]) => { const on = R.T.effect === id; return { name: e.name, desc: e.desc, on, pick: setP('effect', id), st: { ...cardBase(on), opacity: studioP.clamp && studioP.clamp.effect && id !== studioP.clamp.effect ? .5 : 1 },
+              chip: { width: '36px', height: '36px', flex: 'none', borderRadius: 'var(--ri)', background: e.cta ? R.grad : c.pri, boxShadow: e.glow ? `0 0 12px ${glowC}` : 'none', border: e.gborder ? `2px solid ${P.metal[2]}` : 'none' } }; });
+            motionSeg = [['system', 'System'], ['on', 'On'], ['off', 'Off']].map(([id, name]) => ({ name, on: R.T.motion === id, pick: setP('motion', id) }));
+            applySt = dirty ? {} : { background: c.surf2, color: c.ink2, boxShadow: 'none', cursor: 'default' };
+          }
 
           // ── Search ──
-          const q = S.query.trim().toLowerCase();
-          const fk = (FILTERS.find(f => f[0] === S.filter) || [])[1];
-          const active = q || S.filter !== 'All';
-          const matchKind = it => !fk || it.kind === fk || (fk === 'Movie' && WATCH.includes(it.kind));
-          const results = active ? CF.CATALOG.filter(it => matchKind(it) && (!q || (it.title + ' ' + it.author + ' ' + it.tags.join(' ')).toLowerCase().includes(q))).map(it => ({ ...it, kind: kindU(it.kind), open: () => this.openDetail(it), cv: cover(it, 56, LISTEN.includes(it.kind) ? 56 : 80, { bare: true }) })) : [];
-          const filters = FILTERS.map(([label]) => ({ label, on: S.filter === label, pick: () => this.setState({ filter: label }) }));
-          const recents = ['liu cixin', 'hfy first contact', 'andy weir'].map(r => ({ q: r, pick: () => this.setState({ query: r }) }));
+          let active = false, results = [], filters = [], recents = [];
+          if (screen === 'search') {
+            const q = S.query.trim().toLowerCase();
+            const fk = (FILTERS.find(f => f[0] === S.filter) || [])[1];
+            active = !!(q || S.filter !== 'All');
+            const matchKind = it => !fk || it.kind === fk || (fk === 'Movie' && WATCH.includes(it.kind));
+            results = active ? CF.CATALOG.filter(it => matchKind(it) && (!q || (it.title + ' ' + it.author + ' ' + it.tags.join(' ')).toLowerCase().includes(q))).map(it => ({ ...it, kind: kindU(it.kind), open: () => this.openDetail(it), cv: cover(it, 56, LISTEN.includes(it.kind) ? 56 : 80, { bare: true }) })) : [];
+            filters = FILTERS.map(([label]) => ({ label, on: S.filter === label, pick: () => this.setState({ filter: label }) }));
+            recents = ['liu cixin', 'hfy first contact', 'andy weir'].map(r => ({ q: r, pick: () => this.setState({ query: r }) }));
+          }
 
           // ── Detail ──
-          const di = byId(S.detailId) || byId('tb');
-          const [verb, verbIcon] = verbOf(di);
-          const chList = chaptersOf(di);
-          const curCh = Math.min(chList.length - 1, Math.floor((di.p || 0) * chList.length));
-          const dlSt = S.downloads[di.id];
-          const dlInfo = dlSt === 'done' ? ['download_done', 'On device', 'Remove download', 'completed'] : typeof dlSt === 'number' ? ['downloading', dlSt >= 0 ? Math.round(dlSt) + '%' : 'Paused', 'Downloading', 'downloading'] : dlSt === 'failed' ? ['error', 'Retry', 'Retry download', 'failed'] : dlSt === 'outdated' ? ['update', 'Update', 'Update download', 'outdated'] : ['download', 'Download', 'Download for offline', null];
-          const stTok = di.status;
-          const stMeta = stTok ? CF.STATUS.find(s => s[0] === stTok) : null;
-          const lengthOf = it => it.dur ? hms(it.dur) : it.kind === 'Comic' ? '156 pages' : it.id === 'fr' ? '280 pages' : it.kind === 'Web Fiction' ? '43 chapters' : '412 pages';
-          const formatOf = it => ({ Book: 'EPUB', Audiobook: 'M4B', Podcast: 'MP3', Comic: 'CBZ', Music: 'FLAC', 'Web Fiction': 'EPUB (generated)', Movie: 'MKV · 1080p' }[it.kind] || 'File');
-          const sourceOf = it => ({ Book: 'Calibre Library', Comic: 'Local · Internal', Audiobook: 'Local · Internal', Podcast: 'RSS', Music: 'Plex · Living Room', 'Web Fiction': 'r/HFY', Movie: 'Plex · Living Room' }[it.kind] || 'Local');
-          const libPath = it => '/Media/' + ({ Book: `${it.author === 'Liu Cixin' ? 'Liu, Cixin' : it.author.split(' ').slice(-1)[0] + ', ' + it.author.split(' ').slice(0, -1).join(' ')}/${it.title} (1042)/${it.title} - ${it.author}.epub`, Audiobook: `Audiobooks/${it.author}/${it.title}/${it.title}.m4b`, Podcast: `Podcasts/${it.author}/${it.title}.mp3`, Comic: `Comics/${it.title.split(' ·')[0]}/${it.title.replace(' · ', ' ')}.cbz`, Music: `Music/${it.author}/${it.title} (${it.year})/`, 'Web Fiction': `Web Fiction/r-HFY/${it.title}.epub`, Movie: `Movies/${it.title} (${it.year})/${it.title} (${it.year}).mkv` }[it.kind] || it.title);
-          const relatedIds = CF.CATALOG.filter(x => x.id !== di.id).sort((a, b) => (b.kind === di.kind) - (a.kind === di.kind)).slice(0, 5);
-          const dt = {
-            title: di.title, author: di.author, kind: kindU(di.kind), kindTitle: di.kind, about: di.about, metaLine: `${di.year} · ${lengthOf(di)}`,
-            cv: cover(di, 112, LISTEN.includes(di.kind) ? 112 : 164, { shadow: '0 10px 24px rgba(0,0,0,.3)' }),
-            hasStatus: !!stMeta, stSt: stMeta ? { color: R.status[stTok], marginTop: '2px' } : {}, stIcon: stMeta ? stMeta[2] : '', stLabel: stMeta ? (stTok === 'ongoing' ? 'Ongoing · updates weekly' : stMeta[1]) : '',
-            hasProgress: (di.p || 0) > 0, pct: pctOf(di.p), bar: { width: pctOf(di.p) + '%' }, progressLabel: pctOf(di.p) + '% · ' + di.subtitle,
-            ctaLabel: (di.p || 0) > 0 ? 'Resume' : verb, ctaIcon: verbIcon, play: () => this.start(di),
-            dlIcon: dlInfo[0], dlText: dlInfo[1], dlAria: dlInfo[2], dlIconSt: { color: dlInfo[3] ? R.status[dlInfo[3]] : c.ink, fontVariationSettings: dlSt === 'done' ? "'FILL' 1" : "'FILL' 0" },
-            download: () => { if (dlSt === 'done') { this.setState(s => { const d = { ...s.downloads }; delete d[di.id]; return { downloads: d }; }); this.say('Removed from device'); } else if (dlSt === 'outdated') { this.setState(s => ({ downloads: { ...s.downloads, [di.id]: 'done' } })); this.say('Updated · 8 new chapters'); } else if (typeof dlSt !== 'number') { this.setState(s => ({ downloads: { ...s.downloads, [di.id]: 0 } })); this.say('Downloading ' + di.title); } },
-            moreIcon: LISTEN.includes(di.kind) ? 'queue_music' : 'bookmarks', moreText: LISTEN.includes(di.kind) ? 'Queue' : 'Shelf',
-            more: () => { if (LISTEN.includes(di.kind)) { this.setState(s => ({ queue: s.queue.includes(di.id) || s.now === di.id ? s.queue : s.queue.concat(di.id) })); this.say('Added to queue'); } else this.say('Added to “Weekend reads”'); },
-            collect: () => this.say('Add to collection · 4 collections'), share: () => this.say('Share link copied'),
-            tags: di.tags.map(name => ({ name })),
-            meta: [['Format', formatOf(di)], ['Size', di.size === '—' ? 'Streams from source' : di.size], ['Source', sourceOf(di)], ['Added', '12 Sep 2026'], ['Length', lengthOf(di)]].map(([k, v]) => ({ k, v })),
-            listTitle: LISTEN.includes(di.kind) && di.kind !== 'Audiobook' ? (di.kind === 'Music' ? 'Tracks' : 'Episodes') : 'Chapters', listSub: chList.length + ' entries',
-            chapters: chList.map(([t, d], i) => { const played = (di.p || 0) > 0 && i < curCh, current = (di.p || 0) > 0 && i === curCh;
-              return { num: String(i + 1).padStart(2, '0'), title: t, dur: current ? d + ' · in progress' : d, cls: 'dt-ch' + (played ? ' played' : '') + (current ? ' current' : ''), current: current ? 'step' : undefined,
-                icon: played ? 'check_circle' : current ? 'play_circle' : (/^New/.test(d) ? 'fiber_new' : ''), iconSt: { color: played ? R.status.completed : priText, fontSize: '20px' },
-                pick: () => this.start(di) }; }),
-            related: relatedIds.map(it => ({ title: it.title, open: () => this.openDetail(it), cv: cover(it, 96, LISTEN.includes(it.kind) ? 96 : 138) })),
-            lib: [
-              { icon: 'verified', iconSt: { color: R.status.completed }, title: 'Matched · ' + (CF.AGENTS[di.kind] || CF.AGENTS.Book)[0] + ' · 96%', sub: 'Metadata, cover and series confirmed', subCls: 'cf-sub', action: 'Fix match',
-                pick: () => { this.setState({ matchId: 'cat:' + di.id, mPick: 0, mOff: [], mAgentsOff: [], mq: '' }); this.push('match'); } },
-              { icon: 'health_and_safety', iconSt: { color: R.status.completed }, title: 'File health · 100', sub: 'Validated ' + formatOf(di) + ' · no problems', subCls: 'cf-sub', action: 'Check',
-                pick: () => { this.setState({ repairId: 'cat:' + di.id, rOff: [], rView: 'after' }); this.push('repair'); } },
-              { icon: 'folder', iconSt: { color: priText }, title: 'Stored in /Media', sub: libPath(di), subCls: 'lm-file', action: 'Rules', pick: () => this.push('organize') },
-            ],
-          };
+          let dt = {};
+          if (screen === 'detail') {
+            const di = byId(S.detailId) || byId('tb');
+            const [verb, verbIcon] = verbOf(di);
+            const chList = chaptersOf(di);
+            const curCh = Math.min(chList.length - 1, Math.floor((di.p || 0) * chList.length));
+            const dlSt = S.downloads[di.id];
+            const dlInfo = dlSt === 'done' ? ['download_done', 'On device', 'Remove download', 'completed'] : typeof dlSt === 'number' ? ['downloading', dlSt >= 0 ? Math.round(dlSt) + '%' : 'Paused', 'Downloading', 'downloading'] : dlSt === 'failed' ? ['error', 'Retry', 'Retry download', 'failed'] : dlSt === 'outdated' ? ['update', 'Update', 'Update download', 'outdated'] : ['download', 'Download', 'Download for offline', null];
+            const stTok = di.status;
+            const stMeta = stTok ? CF.STATUS.find(s => s[0] === stTok) : null;
+            const lengthOf = it => it.dur ? hms(it.dur) : it.kind === 'Comic' ? '156 pages' : it.id === 'fr' ? '280 pages' : it.kind === 'Web Fiction' ? '43 chapters' : '412 pages';
+            const formatOf = it => ({ Book: 'EPUB', Audiobook: 'M4B', Podcast: 'MP3', Comic: 'CBZ', Music: 'FLAC', 'Web Fiction': 'EPUB (generated)', Movie: 'MKV · 1080p' }[it.kind] || 'File');
+            const sourceOf = it => ({ Book: 'Calibre Library', Comic: 'Local · Internal', Audiobook: 'Local · Internal', Podcast: 'RSS', Music: 'Plex · Living Room', 'Web Fiction': 'r/HFY', Movie: 'Plex · Living Room' }[it.kind] || 'Local');
+            const libPath = it => '/Media/' + ({ Book: `${it.author === 'Liu Cixin' ? 'Liu, Cixin' : it.author.split(' ').slice(-1)[0] + ', ' + it.author.split(' ').slice(0, -1).join(' ')}/${it.title} (1042)/${it.title} - ${it.author}.epub`, Audiobook: `Audiobooks/${it.author}/${it.title}/${it.title}.m4b`, Podcast: `Podcasts/${it.author}/${it.title}.mp3`, Comic: `Comics/${it.title.split(' ·')[0]}/${it.title.replace(' · ', ' ')}.cbz`, Music: `Music/${it.author}/${it.title} (${it.year})/`, 'Web Fiction': `Web Fiction/r-HFY/${it.title}.epub`, Movie: `Movies/${it.title} (${it.year})/${it.title} (${it.year}).mkv` }[it.kind] || it.title);
+            const relatedIds = CF.CATALOG.filter(x => x.id !== di.id).sort((a, b) => (b.kind === di.kind) - (a.kind === di.kind)).slice(0, 5);
+            dt = {
+              title: di.title, author: di.author, kind: kindU(di.kind), kindTitle: di.kind, about: di.about, metaLine: `${di.year} · ${lengthOf(di)}`,
+              cv: cover(di, 112, LISTEN.includes(di.kind) ? 112 : 164, { shadow: '0 10px 24px rgba(0,0,0,.3)' }),
+              hasStatus: !!stMeta, stSt: stMeta ? { color: R.status[stTok], marginTop: '2px' } : {}, stIcon: stMeta ? stMeta[2] : '', stLabel: stMeta ? (stTok === 'ongoing' ? 'Ongoing · updates weekly' : stMeta[1]) : '',
+              hasProgress: (di.p || 0) > 0, pct: pctOf(di.p), bar: { width: pctOf(di.p) + '%' }, progressLabel: pctOf(di.p) + '% · ' + di.subtitle,
+              ctaLabel: (di.p || 0) > 0 ? 'Resume' : verb, ctaIcon: verbIcon, play: () => this.start(di),
+              dlIcon: dlInfo[0], dlText: dlInfo[1], dlAria: dlInfo[2], dlIconSt: { color: dlInfo[3] ? R.status[dlInfo[3]] : c.ink, fontVariationSettings: dlSt === 'done' ? "'FILL' 1" : "'FILL' 0" },
+              download: () => { if (dlSt === 'done') { this.setState(s => { const d = { ...s.downloads }; delete d[di.id]; return { downloads: d }; }); this.say('Removed from device'); } else if (dlSt === 'outdated') { this.setState(s => ({ downloads: { ...s.downloads, [di.id]: 'done' } })); this.say('Updated · 8 new chapters'); } else if (typeof dlSt !== 'number') { this.setState(s => ({ downloads: { ...s.downloads, [di.id]: 0 } })); this.say('Downloading ' + di.title); } },
+              moreIcon: LISTEN.includes(di.kind) ? 'queue_music' : 'bookmarks', moreText: LISTEN.includes(di.kind) ? 'Queue' : 'Shelf',
+              more: () => { if (LISTEN.includes(di.kind)) { this.setState(s => ({ queue: s.queue.includes(di.id) || s.now === di.id ? s.queue : s.queue.concat(di.id) })); this.say('Added to queue'); } else this.say('Added to “Weekend reads”'); },
+              collect: () => this.say('Add to collection · 4 collections'), share: () => this.say('Share link copied'),
+              tags: di.tags.map(name => ({ name })),
+              meta: [['Format', formatOf(di)], ['Size', di.size === '—' ? 'Streams from source' : di.size], ['Source', sourceOf(di)], ['Added', '12 Sep 2026'], ['Length', lengthOf(di)]].map(([k, v]) => ({ k, v })),
+              listTitle: LISTEN.includes(di.kind) && di.kind !== 'Audiobook' ? (di.kind === 'Music' ? 'Tracks' : 'Episodes') : 'Chapters', listSub: chList.length + ' entries',
+              chapters: chList.map(([t, d], i) => { const played = (di.p || 0) > 0 && i < curCh, current = (di.p || 0) > 0 && i === curCh;
+                return { num: String(i + 1).padStart(2, '0'), title: t, dur: current ? d + ' · in progress' : d, cls: 'dt-ch' + (played ? ' played' : '') + (current ? ' current' : ''), current: current ? 'step' : undefined,
+                  icon: played ? 'check_circle' : current ? 'play_circle' : (/^New/.test(d) ? 'fiber_new' : ''), iconSt: { color: played ? R.status.completed : priText, fontSize: '20px' },
+                  pick: () => this.start(di) }; }),
+              related: relatedIds.map(it => ({ title: it.title, open: () => this.openDetail(it), cv: cover(it, 96, LISTEN.includes(it.kind) ? 96 : 138) })),
+              lib: [
+                { icon: 'verified', iconSt: { color: R.status.completed }, title: 'Matched · ' + (CF.AGENTS[di.kind] || CF.AGENTS.Book)[0] + ' · 96%', sub: 'Metadata, cover and series confirmed', subCls: 'cf-sub', action: 'Fix match',
+                  pick: () => { this.setState({ matchId: 'cat:' + di.id, mPick: 0, mOff: [], mAgentsOff: [], mq: '' }); this.push('match'); } },
+                { icon: 'health_and_safety', iconSt: { color: R.status.completed }, title: 'File health · 100', sub: 'Validated ' + formatOf(di) + ' · no problems', subCls: 'cf-sub', action: 'Check',
+                  pick: () => { this.setState({ repairId: 'cat:' + di.id, rOff: [], rView: 'after' }); this.push('repair'); } },
+                { icon: 'folder', iconSt: { color: priText }, title: 'Stored in /Media', sub: libPath(di), subCls: 'lm-file', action: 'Rules', pick: () => this.push('organize') },
+              ],
+            };
+          }
 
           // ── Player + queue ──
           const sp = SPEEDS[S.speed];
           const posPct = S.pos * 100;
           const chapterN = 12 + Math.floor(S.pos * 6);
-          const qRow = (id, i, arr) => { const it = byId(id); return { title: it.title, sub: `${it.author} · ${it.dur ? hms(it.dur) : ''}`, cv: cover(it, 48, 48, { radius: it.kind === 'Music' ? '50%' : 'var(--rc)' }), first: i === 0,
-            play: () => this.play(id), upLabel: 'Move ' + it.title + ' up', removeLabel: 'Remove ' + it.title + ' from queue',
-            up: () => this.setState(s => { const qq = s.queue.slice(); const j = qq.indexOf(id); if (j > 0) { qq.splice(j, 1); qq.splice(j - 1, 0, id); } return { queue: qq }; }),
-            remove: () => { this.setState(s => ({ queue: s.queue.filter(x => x !== id) })); this.say('Removed ' + it.title); } }; };
-          const qList = S.queue.map(qRow);
-          const qHistory = S.history.filter(id => byId(id) && LISTEN.includes(byId(id).kind)).map((id, i, a) => qRow(id, i, a));
+          let qList = [], qHistory = [];
+          if (screen === 'queue') {
+            const qRow = (id, i, arr) => { const it = byId(id); return { title: it.title, sub: `${it.author} · ${it.dur ? hms(it.dur) : ''}`, cv: cover(it, 48, 48, { radius: it.kind === 'Music' ? '50%' : 'var(--rc)' }), first: i === 0,
+              play: () => this.play(id), upLabel: 'Move ' + it.title + ' up', removeLabel: 'Remove ' + it.title + ' from queue',
+              up: () => this.setState(s => { const qq = s.queue.slice(); const j = qq.indexOf(id); if (j > 0) { qq.splice(j, 1); qq.splice(j - 1, 0, id); } return { queue: qq }; }),
+              remove: () => { this.setState(s => ({ queue: s.queue.filter(x => x !== id) })); this.say('Removed ' + it.title); } }; };
+            qList = S.queue.map(qRow);
+            qHistory = S.history.filter(id => byId(id) && LISTEN.includes(byId(id).kind)).map((id, i, a) => qRow(id, i, a));
+          }
           const repeatLabel = { off: 'Repeat off', all: 'Repeat all', one: 'Repeat one' }[S.repeat];
 
           // ── Reader ──
-          const readIt = byId(S.readId);
-          const pageCount = readIt.id === 'fr' ? 280 : readIt.kind === 'Comic' ? 156 : 412;
-          const readerPills = [['day', 'Day'], ['sepia', 'Sepia'], ['night', 'Night']].map(([id, name]) => ({ name, on: S.reader === id, pick: () => this.setState({ reader: id }), sw: { width: '10px', height: '10px', borderRadius: '50%', background: P.reader[id].bg, boxShadow: `0 0 0 1px ${c.outv}` } }));
-          const rfont = S.rfont || (T.layout === 'terminal' ? 'mono' : 'serif');
-          const RFONTS = { serif: '"Source Serif 4",Georgia,serif', sans: L.ff.includes('Serif') ? 'Jost,sans-serif' : L.ff, mono: '"JetBrains Mono",monospace' };
-          const fontPills = [['serif', 'Serif'], ['sans', 'Sans'], ['mono', 'Mono']].map(([id, name]) => ({ name, on: rfont === id, pick: () => this.setState({ rfont: id }), st: { fontFamily: RFONTS[id] } }));
-          const fs = FONT_STEPS[S.fontStep];
-          const textLines = Array.from({ length: 14 }, (_, i) => ({ st: { height: '10px', borderRadius: '5px', background: rgba(P.reader[S.reader].ink, .14), width: [96, 100, 92, 98, 70, 0, 100, 94, 99, 88, 97, 60, 100, 90][i] + '%', marginTop: i === 5 ? '10px' : '0' } }));
+          let readIt = byId(S.readId), pageCount = 280, readerPills = [], rfont = 'serif', RFONTS = { serif: '"Source Serif 4",Georgia,serif', sans: 'Jost,sans-serif', mono: '"JetBrains Mono",monospace' }, fontPills = [], fs = FONT_STEPS[S.fontStep], textLines = [];
+          if (screen === 'reader') {
+            pageCount = readIt.id === 'fr' ? 280 : readIt.kind === 'Comic' ? 156 : 412;
+            readerPills = [['day', 'Day'], ['sepia', 'Sepia'], ['night', 'Night']].map(([id, name]) => ({ name, on: S.reader === id, pick: () => this.setState({ reader: id }), sw: { width: '10px', height: '10px', borderRadius: '50%', background: P.reader[id].bg, boxShadow: `0 0 0 1px ${c.outv}` } }));
+            rfont = S.rfont || (T.layout === 'terminal' ? 'mono' : 'serif');
+            RFONTS = { serif: '"Source Serif 4",Georgia,serif', sans: L.ff.includes('Serif') ? 'Jost,sans-serif' : L.ff, mono: '"JetBrains Mono",monospace' };
+            fontPills = [['serif', 'Serif'], ['sans', 'Sans'], ['mono', 'Mono']].map(([id, name]) => ({ name, on: rfont === id, pick: () => this.setState({ rfont: id }), st: { fontFamily: RFONTS[id] } }));
+            textLines = Array.from({ length: 14 }, (_, i) => ({ st: { height: '10px', borderRadius: '5px', background: rgba(P.reader[S.reader].ink, .14), width: [96, 100, 92, 98, 70, 0, 100, 94, 99, 88, 97, 60, 100, 90][i] + '%', marginTop: i === 5 ? '10px' : '0' } }));
+          }
 
           // ── Video ──
-          const vIt = byId(S.vid) || byId('ar'), vDur = vIt.dur || 3600;
-          const vd = { title: vIt.title, source: 'Plex · Living Room', about: vIt.about, meta: `${vIt.year} · ${hms(vDur)} · ${vIt.author}`,
-            pos: hms(S.vpos * vDur), dur: hms(vDur), posMil: Math.round(S.vpos * 1000), seekSt: { '--fillPct': (S.vpos * 100) + '%' },
-            playIcon: S.vplaying ? 'pause' : 'play_arrow', playAria: S.vplaying ? 'Pause' : 'Play', ccIcon: S.captions ? 'closed_caption' : 'closed_caption_disabled', speed: SPEEDS[S.vspeed].toFixed(1) + '×',
-            frameSt: { background: `radial-gradient(ellipse 7% 30% at 52% 46%, rgba(8,12,16,.92) 0 96%, transparent 100%), radial-gradient(70% 90% at 50% 40%, ${mix(vIt.hue, '#FFFFFF', .42)} 0%, ${vIt.hue} 46%, #05080A 100%), linear-gradient(transparent 60%, rgba(220,230,235,.18) 75%, transparent 95%)` },
-            chapters: chaptersOf(vIt).map(([t, at], i) => ({ title: t, at, st: { width: '132px', height: '74px', borderRadius: '4px', background: `linear-gradient(${120 + i * 30}deg, ${mix(vIt.hue, '#FFFFFF', .1 + i * .06)}, #05080A)`, boxShadow: S.vpos * 5 >= i && S.vpos * 5 < i + 1 ? `0 0 0 2px ${c.pri}` : 'none' },
-              pick: () => this.setState({ vpos: Math.min(.99, i / 5), vplaying: true }) })) };
+          let vDur = 3600, vd = {};
+          if (screen === 'video') {
+            const vIt = byId(S.vid) || byId('ar');
+            vDur = vIt.dur || 3600;
+            vd = { title: vIt.title, source: 'Plex · Living Room', about: vIt.about, meta: `${vIt.year} · ${hms(vDur)} · ${vIt.author}`,
+              pos: hms(S.vpos * vDur), dur: hms(vDur), posMil: Math.round(S.vpos * 1000), seekSt: { '--fillPct': (S.vpos * 100) + '%' },
+              playIcon: S.vplaying ? 'pause' : 'play_arrow', playAria: S.vplaying ? 'Pause' : 'Play', ccIcon: S.captions ? 'closed_caption' : 'closed_caption_disabled', speed: SPEEDS[S.vspeed].toFixed(1) + '×',
+              frameSt: { background: `radial-gradient(ellipse 7% 30% at 52% 46%, rgba(8,12,16,.92) 0 96%, transparent 100%), radial-gradient(70% 90% at 50% 40%, ${mix(vIt.hue, '#FFFFFF', .42)} 0%, ${vIt.hue} 46%, #05080A 100%), linear-gradient(transparent 60%, rgba(220,230,235,.18) 75%, transparent 95%)` },
+              chapters: chaptersOf(vIt).map(([t, at], i) => ({ title: t, at, st: { width: '132px', height: '74px', borderRadius: '4px', background: `linear-gradient(${120 + i * 30}deg, ${mix(vIt.hue, '#FFFFFF', .1 + i * .06)}, #05080A)`, boxShadow: S.vpos * 5 >= i && S.vpos * 5 < i + 1 ? `0 0 0 2px ${c.pri}` : 'none' },
+                pick: () => this.setState({ vpos: Math.min(.99, i / 5), vplaying: true }) })) };
+          }
 
           // ── Stats ──
           const N = S.statsRange;
-          const mins = Array.from({ length: N }, (_, i) => { const d = N - 1 - i; return Math.round(22 + 46 * Math.abs(Math.sin(d * 1.7 + .5)) + (d % 7 === 1 || d % 7 === 2 ? 28 : 0)); });
-          const maxM = Math.max(...mins), totalM = mins.reduce((a, b) => a + b, 0);
-          const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-          const todayIdx = 6;
-          const bars = mins.map((m, i) => { const dayOfWeek = ((todayIdx - (N - 1 - i)) % 7 + 7) % 7; const today = i === N - 1;
-            return { cls: 'st-bar' + (today ? ' today' : ''), st: { height: Math.max(4, m / maxM * 100) + '%' }, label: N <= 14 ? DAYS[dayOfWeek] : (i % 7 === (N - 1) % 7 ? DAYS[dayOfWeek] : '') }; });
-          const peakI = mins.indexOf(maxM);
-          const kpis = [[(totalM / 60).toFixed(1) + 'h', 'Time spent'], [String(Math.round(N / 3.5)), 'Finished'], [Math.round(totalM / N) + 'm', 'Daily avg']].map(([value, label]) => ({ value, label }));
-          const breakdown = [['Books', .38], ['Audiobooks', .31], ['Podcasts', .14], ['Comics', .11], ['Web fiction', .06]].map(([label, p]) => ({ label, pct: Math.round(p * 100), hours: (totalM / 60 * p).toFixed(1) + 'h', st: { width: p * 100 / .38 * .95 + '%' } }));
-          const weekDots = DAYS.map(l => ({ l, st: { width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 10px/1 ${L.lf}`, background: c.pri, color: R.onpriL } }));
+          let maxM = 0, totalM = 0, bars = [], peakI = 0, kpis = [], breakdown = [], weekDots = [];
+          if (screen === 'stats') {
+            const mins = Array.from({ length: N }, (_, i) => { const d = N - 1 - i; return Math.round(22 + 46 * Math.abs(Math.sin(d * 1.7 + .5)) + (d % 7 === 1 || d % 7 === 2 ? 28 : 0)); });
+            maxM = Math.max(...mins);
+            totalM = mins.reduce((a, b) => a + b, 0);
+            const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+            const todayIdx = 6;
+            bars = mins.map((m, i) => { const dayOfWeek = ((todayIdx - (N - 1 - i)) % 7 + 7) % 7; const today = i === N - 1;
+              return { cls: 'st-bar' + (today ? ' today' : ''), st: { height: Math.max(4, m / maxM * 100) + '%' }, label: N <= 14 ? DAYS[dayOfWeek] : (i % 7 === (N - 1) % 7 ? DAYS[dayOfWeek] : '') }; });
+            peakI = mins.indexOf(maxM);
+            kpis = [[(totalM / 60).toFixed(1) + 'h', 'Time spent'], [String(Math.round(N / 3.5)), 'Finished'], [Math.round(totalM / N) + 'm', 'Daily avg']].map(([value, label]) => ({ value, label }));
+            breakdown = [['Books', .38], ['Audiobooks', .31], ['Podcasts', .14], ['Comics', .11], ['Web fiction', .06]].map(([label, p]) => ({ label, pct: Math.round(p * 100), hours: (totalM / 60 * p).toFixed(1) + 'h', st: { width: p * 100 / .38 * .95 + '%' } }));
+            weekDots = DAYS.map(l => ({ l, st: { width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 10px/1 ${L.lf}`, background: c.pri, color: R.onpriL } }));
+          }
 
           // ── Onboarding ──
           const step = S.obStep;
-          const OB = [['Step 1 of 3', 'Every format, one library', 'Books, comics, audiobooks, podcasts, music, film and web serials: organised, searchable and synced in one place.'],
-            ['Step 2 of 3', 'Bring your own sources', 'Pick one to start with. You can connect more later.'],
-            ['Step 3 of 3', 'Built to be made yours', `Layout, colour and effects mix freely: ${(CF.counts.layouts * CF.counts.palettes * CF.counts.effects).toLocaleString('en-US')} combinations. Start from a preset and fine-tune it in Settings → Themes.`]];
-          const ob = { kicker: OB[step][0], title: OB[step][1], body: OB[step][2], s0: step === 0, s1: step === 1, s2: step === 2, canBack: step > 0, cta: step === 2 ? 'Get started' : 'Next',
-            dots: OB.map((_, i) => ({ cls: i === step ? 'on' : '' })),
-            tiles: FORMATS.map(([label, , k]) => ({ icon: KIND_ICON[k], label, cls: 'ob-tile cf-card', st: {} })),
-            sources: OB_SOURCES.map(([id, icon, name, desc]) => { const on = S.obSources.includes(id); return { name, desc, icon, on, check: on ? 'check_circle' : 'radio_button_unchecked', checkSt: { color: on ? priText : c.ink2, fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0" },
-              pick: () => this.setState(s => ({ obSources: on ? s.obSources.filter(x => x !== id) : s.obSources.concat(id) })) }; }),
-            presets: PRESETS.map(([name, sub, th]) => { const p = CF.palette(th.palette); const on = S.theme.layout === th.layout && S.theme.palette === th.palette && S.theme.effect === th.effect;
-              return { name, sub, on, pick: () => this.setTheme(th), st: { background: p.c.bg }, bar: { height: '28px', borderRadius: CF.px(Math.min(LAYOUTS[th.layout].rp, 10)), background: th.effect === 'flat' ? p.c.pri : gradOf(p.metal) },
-                nameSt: { font: `800 13px/1.2 ${LAYOUTS[th.layout].dff}`, color: p.c.ink, textTransform: LAYOUTS[th.layout].tt }, subSt: { font: '500 11px/1.3 Inter,sans-serif', color: p.c.ink2 } }; }) };
+          let ob = {};
+          if (screen === 'onboarding') {
+            const OB = [['Step 1 of 3', 'Every format, one library', 'Books, comics, audiobooks, podcasts, music, film and web serials: organised, searchable and synced in one place.'],
+              ['Step 2 of 3', 'Bring your own sources', 'Pick one to start with. You can connect more later.'],
+              ['Step 3 of 3', 'Built to be made yours', `Layout, colour and effects mix freely: ${(CF.counts.layouts * CF.counts.palettes * CF.counts.effects).toLocaleString('en-US')} combinations. Start from a preset and fine-tune it in Settings → Themes.`]];
+            ob = { kicker: OB[step][0], title: OB[step][1], body: OB[step][2], s0: step === 0, s1: step === 1, s2: step === 2, canBack: step > 0, cta: step === 2 ? 'Get started' : 'Next',
+              dots: OB.map((_, i) => ({ cls: i === step ? 'on' : '' })),
+              tiles: FORMATS.map(([label, , k]) => ({ icon: KIND_ICON[k], label, cls: 'ob-tile cf-card', st: {} })),
+              sources: OB_SOURCES.map(([id, icon, name, desc]) => { const on = S.obSources.includes(id); return { name, desc, icon, on, check: on ? 'check_circle' : 'radio_button_unchecked', checkSt: { color: on ? priText : c.ink2, fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0" },
+                pick: () => this.setState(s => ({ obSources: on ? s.obSources.filter(x => x !== id) : s.obSources.concat(id) })) }; }),
+              presets: PRESETS.map(([name, sub, th]) => { const p = CF.palette(th.palette); const on = S.theme.layout === th.layout && S.theme.palette === th.palette && S.theme.effect === th.effect;
+                return { name, sub, on, pick: () => this.setTheme(th), st: { background: p.c.bg }, bar: { height: '28px', borderRadius: CF.px(Math.min(LAYOUTS[th.layout].rp, 10)), background: th.effect === 'flat' ? p.c.pri : gradOf(p.metal) },
+                  nameSt: { font: `800 13px/1.2 ${LAYOUTS[th.layout].dff}`, color: p.c.ink, textTransform: LAYOUTS[th.layout].tt }, subSt: { font: '500 11px/1.3 Inter,sans-serif', color: p.c.ink2 } }; }) };
+          }
 
           // ── Library management: inbox, match, repair, sort, tags ──
-          const SEV_W = { error: 18, warning: 9, info: 4 };
-          const ibRows = CF.INBOX.map(it => ({ it, st: S.inbox[it.id] || {}, status: ibStatus(it, S.inbox[it.id] || {}) }));
-          const live = ibRows.filter(r => r.status !== 'filed');
+          const needInbox = screen === 'library' || screen === 'inbox' || screen === 'organize';
+          const setIb = (id, patch) => this.setState(s => ({ inbox: { ...s.inbox, [id]: { ...(s.inbox[id] || {}), ...patch } } }));
           const destOf = it => '/Media/' + CF.applyTemplate(CF.NAMING[it.lib].options.find(o => o[0] === S.naming[it.lib])[2], it.vals);
           const confTok = n => CF.confidenceOf(n);
-          const IB_FILTERS = [['All', () => true], ['Review', r => r.status === 'review' || r.status === 'unmatched'], ['Repair', r => r.status === 'repair'], ['Duplicates', r => r.status === 'dup'], ['Ready', r => r.status === 'ready']];
-          const ibFilters = IB_FILTERS.map(([label, fn]) => ({ label: label + ' · ' + live.filter(fn).length, on: S.ibFilter === label, pick: () => this.setState({ ibFilter: label }) }));
-          const ibFn = (IB_FILTERS.find(f => f[0] === S.ibFilter) || IB_FILTERS[0])[1];
-          const setIb = (id, patch) => this.setState(s => ({ inbox: { ...s.inbox, [id]: { ...(s.inbox[id] || {}), ...patch } } }));
-          const inboxRows = live.filter(ibFn).map(({ it, st, status }) => {
-            const conf = st.matched ? (st.conf || it.conf) : it.conf;
-            const ct = status === 'dup' ? ['', 'hiatus', 'Duplicate', 'content_copy'] : st.matched ? [0, 'completed', it.conf >= 90 && !st.conf ? 'Auto-matched' : 'Matched', 'verified'] : confTok(conf);
-            const fixesLeft = st.fixed ? 0 : it.fixes.length;
-            const worst = it.fixes.reduce((w, f) => CF.FIXES[f][0] === 'error' ? 'error' : w === 'error' ? w : CF.FIXES[f][0] === 'warning' ? 'warning' : w || 'info', '');
-            const row = { file: it.file, title: st.matched || it.conf >= 90 ? it.title : it.conf ? 'Best guess: ' + it.title : it.title, sub: `${it.kind} · ${it.size} · ${it.agent}`,
-              cv: cover({ ...it, kind: it.kind === 'Document' ? 'Book' : it.kind }, 40, ['Audiobook', 'Music'].includes(it.kind) ? 40 : 56, { bare: true }),
-              confSt: { color: R.status[ct[1]] }, confIcon: ct[3], confLabel: status === 'dup' ? 'Duplicate · ' + it.dup.split(' as ')[0] : (st.matched ? ct[2] : `${conf}% · ${ct[2]}`) + ' · ' + it.agent,
-              hasFixes: fixesLeft > 0 && status !== 'dup', fixSt: { color: R.status[CF.SEVERITY[worst || 'info'][0]] }, fixLabel: fixesLeft + (fixesLeft === 1 ? ' fix' : ' fixes'),
-              destIcon: status === 'review' || status === 'unmatched' ? 'hourglass_empty' : 'folder', dest: status === 'review' || status === 'unmatched' ? 'Waiting for a match before filing' : status === 'dup' ? 'Already filed at ' + destOf(it) : destOf(it) };
-            const toMatch = () => { this.setState({ matchId: it.id, mPick: 0, mOff: [], mAgentsOff: [], mq: '' }); this.push('match'); };
-            const toRepair = () => { this.setState({ repairId: it.id, rOff: [], rView: 'after' }); this.push('repair'); };
-            if (status === 'review') Object.assign(row, { primaryLabel: 'Review', primaryIcon: 'fact_check', primary: toMatch, hasSecondary: true, secondaryLabel: 'Accept', secondary: () => { setIb(it.id, { matched: true }); this.say('Matched · ' + it.title); } });
-            else if (status === 'unmatched') Object.assign(row, { primaryLabel: 'Identify', primaryIcon: 'search', primary: toMatch, hasSecondary: true, secondaryLabel: 'Scan ISBN', secondary: () => this.say('Point the camera at the barcode on the back cover') });
-            else if (status === 'repair') Object.assign(row, { primaryLabel: 'Repair', primaryIcon: 'build', primary: toRepair, hasSecondary: true, secondaryLabel: 'Auto-fix', secondary: () => { setIb(it.id, { fixed: true }); this.say(it.fixes.length + ' fixes applied · ' + it.title); } });
-            else if (status === 'dup') Object.assign(row, { primaryLabel: 'Keep existing', primaryIcon: 'delete_sweep', primary: () => { setIb(it.id, { filed: true }); this.say('Duplicate moved to trash · restorable for 30 days'); }, hasSecondary: true, secondaryLabel: 'Keep both', secondary: () => setIb(it.id, { dupDone: true, matched: true }) });
-            else Object.assign(row, { primaryLabel: 'File', primaryIcon: 'drive_file_move', primary: () => { setIb(it.id, { filed: true }); this.say('Filed · ' + destOf(it).split('/').slice(0, 4).join('/') + '/…'); }, hasSecondary: true, secondaryLabel: 'Edit match', secondary: toMatch });
-            return row;
-          });
-          const nMatched = ibRows.filter(r => r.status !== 'review' && r.status !== 'unmatched').length;
-          const nRepaired = ibRows.filter(r => !['review', 'unmatched', 'repair'].includes(r.status)).length;
-          const nFiled = ibRows.filter(r => r.status === 'filed').length;
-          const total = ibRows.length;
-          const pipeN = [total, total, nMatched, nRepaired, nFiled];
-          const hotI = pipeN.findIndex(n => n < total);
-          const pipe = CF.PIPELINE.map(([id, label], i) => ({ label, n: pipeN[i] + '/' + total, cls: pipeN[i] === total ? 'done' : i === hotI ? 'hot' : '', current: i === hotI ? 'step' : undefined }));
-          const cnt = st => live.filter(r => r.status === st).length;
-          const readyRows = live.filter(r => r.status === 'ready');
-          const readyCount = readyRows.length;
-          const nReview = cnt('review') + cnt('unmatched');
-          const inboxSummary = live.length ? `${live.length} files from Downloads, the Calibre watch folder and Plex. ${nReview} need a match, ${cnt('repair')} need repairs, ${cnt('dup')} duplicate.` : `All ${total} files are matched, repaired and filed.`;
-          const fileAll = () => { if (!readyCount) return; this.setState(s => { const inbox = { ...s.inbox }; readyRows.forEach(r => { inbox[r.it.id] = { ...(inbox[r.it.id] || {}), filed: true }; }); return { inbox }; }); this.say(`Filed ${readyCount} ${readyCount === 1 ? 'item' : 'items'} · ${S.fileMode === 'move' ? 'moved' : S.fileMode === 'copy' ? 'copied' : 'linked'} into /Media`); };
+          let live = [], pipe = [], inboxSummary = '', ibFilters = [], inboxRows = [], readyCount = 0, fileAll = () => {}, inboxLine = '';
+          if (needInbox) {
+            const ibRows = CF.INBOX.map(it => ({ it, st: S.inbox[it.id] || {}, status: ibStatus(it, S.inbox[it.id] || {}) }));
+            live = ibRows.filter(r => r.status !== 'filed');
+            const cnt = st => live.filter(r => r.status === st).length;
+            const nReview = cnt('review') + cnt('unmatched');
+            inboxLine = live.length ? `${live.length} in inbox · ${nReview} to review · ${cnt('repair')} to repair` : 'Inbox clear · everything is filed';
+            if (screen === 'inbox') {
+              const IB_FILTERS = [['All', () => true], ['Review', r => r.status === 'review' || r.status === 'unmatched'], ['Repair', r => r.status === 'repair'], ['Duplicates', r => r.status === 'dup'], ['Ready', r => r.status === 'ready']];
+              ibFilters = IB_FILTERS.map(([label, fn]) => ({ label: label + ' · ' + live.filter(fn).length, on: S.ibFilter === label, pick: () => this.setState({ ibFilter: label }) }));
+              const ibFn = (IB_FILTERS.find(f => f[0] === S.ibFilter) || IB_FILTERS[0])[1];
+              inboxRows = live.filter(ibFn).map(({ it, st, status }) => {
+                const conf = st.matched ? (st.conf || it.conf) : it.conf;
+                const ct = status === 'dup' ? ['', 'hiatus', 'Duplicate', 'content_copy'] : st.matched ? [0, 'completed', it.conf >= 90 && !st.conf ? 'Auto-matched' : 'Matched', 'verified'] : confTok(conf);
+                const fixesLeft = st.fixed ? 0 : it.fixes.length;
+                const worst = it.fixes.reduce((w, f) => CF.FIXES[f][0] === 'error' ? 'error' : w === 'error' ? w : CF.FIXES[f][0] === 'warning' ? 'warning' : w || 'info', '');
+                const row = { file: it.file, title: st.matched || it.conf >= 90 ? it.title : it.conf ? 'Best guess: ' + it.title : it.title, sub: `${it.kind} · ${it.size} · ${it.agent}`,
+                  cv: cover({ ...it, kind: it.kind === 'Document' ? 'Book' : it.kind }, 40, ['Audiobook', 'Music'].includes(it.kind) ? 40 : 56, { bare: true }),
+                  confSt: { color: R.status[ct[1]] }, confIcon: ct[3], confLabel: status === 'dup' ? 'Duplicate · ' + it.dup.split(' as ')[0] : (st.matched ? ct[2] : `${conf}% · ${ct[2]}`) + ' · ' + it.agent,
+                  hasFixes: fixesLeft > 0 && status !== 'dup', fixSt: { color: R.status[CF.SEVERITY[worst || 'info'][0]] }, fixLabel: fixesLeft + (fixesLeft === 1 ? ' fix' : ' fixes'),
+                  destIcon: status === 'review' || status === 'unmatched' ? 'hourglass_empty' : 'folder', dest: status === 'review' || status === 'unmatched' ? 'Waiting for a match before filing' : status === 'dup' ? 'Already filed at ' + destOf(it) : destOf(it) };
+                const toMatch = () => { this.setState({ matchId: it.id, mPick: 0, mOff: [], mAgentsOff: [], mq: '' }); this.push('match'); };
+                const toRepair = () => { this.setState({ repairId: it.id, rOff: [], rView: 'after' }); this.push('repair'); };
+                if (status === 'review') Object.assign(row, { primaryLabel: 'Review', primaryIcon: 'fact_check', primary: toMatch, hasSecondary: true, secondaryLabel: 'Accept', secondary: () => { setIb(it.id, { matched: true }); this.say('Matched · ' + it.title); } });
+                else if (status === 'unmatched') Object.assign(row, { primaryLabel: 'Identify', primaryIcon: 'search', primary: toMatch, hasSecondary: true, secondaryLabel: 'Scan ISBN', secondary: () => this.say('Point the camera at the barcode on the back cover') });
+                else if (status === 'repair') Object.assign(row, { primaryLabel: 'Repair', primaryIcon: 'build', primary: toRepair, hasSecondary: true, secondaryLabel: 'Auto-fix', secondary: () => { setIb(it.id, { fixed: true }); this.say(it.fixes.length + ' fixes applied · ' + it.title); } });
+                else if (status === 'dup') Object.assign(row, { primaryLabel: 'Keep existing', primaryIcon: 'delete_sweep', primary: () => { setIb(it.id, { filed: true }); this.say('Duplicate moved to trash · restorable for 30 days'); }, hasSecondary: true, secondaryLabel: 'Keep both', secondary: () => setIb(it.id, { dupDone: true, matched: true }) });
+                else Object.assign(row, { primaryLabel: 'File', primaryIcon: 'drive_file_move', primary: () => { setIb(it.id, { filed: true }); this.say('Filed · ' + destOf(it).split('/').slice(0, 4).join('/') + '/…'); }, hasSecondary: true, secondaryLabel: 'Edit match', secondary: toMatch });
+                return row;
+              });
+              const nMatched = ibRows.filter(r => r.status !== 'review' && r.status !== 'unmatched').length;
+              const nRepaired = ibRows.filter(r => !['review', 'unmatched', 'repair'].includes(r.status)).length;
+              const nFiled = ibRows.filter(r => r.status === 'filed').length;
+              const total = ibRows.length;
+              const pipeN = [total, total, nMatched, nRepaired, nFiled];
+              const hotI = pipeN.findIndex(n => n < total);
+              pipe = CF.PIPELINE.map(([id, label], i) => ({ label, n: pipeN[i] + '/' + total, cls: pipeN[i] === total ? 'done' : i === hotI ? 'hot' : '', current: i === hotI ? 'step' : undefined }));
+              const readyRows = live.filter(r => r.status === 'ready');
+              readyCount = readyRows.length;
+              inboxSummary = live.length ? `${live.length} files from Downloads, the Calibre watch folder and Plex. ${nReview} need a match, ${cnt('repair')} need repairs, ${cnt('dup')} duplicate.` : `All ${total} files are matched, repaired and filed.`;
+              fileAll = () => { if (!readyCount) return; this.setState(s => { const inbox = { ...s.inbox }; readyRows.forEach(r => { inbox[r.it.id] = { ...(inbox[r.it.id] || {}), filed: true }; }); return { inbox }; }); this.say(`Filed ${readyCount} ${readyCount === 1 ? 'item' : 'items'} · ${S.fileMode === 'move' ? 'moved' : S.fileMode === 'copy' ? 'copied' : 'linked'} into /Media`); };
+            }
+          }
 
           // Fix match
-          const mi = inboxItem(S.matchId);
-          const cands = (CF.CANDIDATES[mi.id] || genericCands(mi)).filter(cd => !S.mAgentsOff.includes(cd.agent));
-          const pick = cands[Math.min(S.mPick, Math.max(0, cands.length - 1))];
-          const fieldsRaw = CF.MATCH_FIELDS[mi.id] && S.mPick === 0 ? CF.MATCH_FIELDS[mi.id] : genericFields(mi, pick);
-          const mt = { icon: KIND_ICON[mi.kind] || 'description', file: mi.file, fileMeta: `${mi.kind} · ${mi.size} · embedded title ${mi.conf >= 90 ? 'present' : 'unreliable'}`,
-            query: S.mq || (mi.conf ? mi.title.toLowerCase() + ' ' + mi.author.split(/[·/]/)[0].trim().toLowerCase() : 'ocr: “The Dispossessed … Anarres”'),
-            agents: (CF.AGENTS[mi.kind] || CF.AGENTS.Book).map(name => ({ name, on: !S.mAgentsOff.includes(name), pick: () => this.setState(s => ({ mPick: 0, mAgentsOff: s.mAgentsOff.includes(name) ? s.mAgentsOff.filter(x => x !== name) : s.mAgentsOff.concat(name) })) })),
-            candSub: cands.length ? `${cands.length} results · best first` : 'No results from the selected sources',
-            cands: cands.map((cd, i) => { const t = confTok(cd.conf); return { title: cd.title, line: [cd.author, cd.year, cd.edition].filter(Boolean).join(' · '), agent: cd.agent, conf: cd.conf, on: i === S.mPick,
-              cv: cover({ ...mi, kind: mi.kind === 'Document' ? 'Book' : mi.kind, hue: cd.hue || mi.hue, title: cd.title }, 40, ['Audiobook', 'Music'].includes(mi.kind) ? 40 : 58, { bare: true }),
-              confSt: { color: R.status[t[1]] }, bar: { width: cd.conf + '%', background: R.status[t[1]] }, pick: () => this.setState({ mPick: i, mOff: [] }) }; }),
-            fields: fieldsRaw.map(([k, old, nu], i) => { const on = !S.mOff.includes(i); return { k, old: old || 'empty', nu, on, oldCls: 'lm-old' + (!old ? ' empty' : '') + (!on ? ' kept' : ''), box: on ? 'check_box' : 'check_box_outline_blank', boxSt: { color: on ? priText : c.ink2, fontSize: '20px', fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0" },
-              pick: () => this.setState(s => ({ mOff: s.mOff.includes(i) ? s.mOff.filter(x => x !== i) : s.mOff.concat(i) })) }; }),
-            applyCount: `${fieldsRaw.length - S.mOff.length} of ${fieldsRaw.length} fields`,
-            apply: () => { if (!pick) return; if (!mi.id.startsWith('cat:')) setIb(mi.id, { matched: true, conf: 100 }); this.back(); this.say(`Matched to ${pick.title} · ${pick.agent}` + (mi.fixes.length && !(S.inbox[mi.id] || {}).fixed ? ` · ${mi.fixes.length} repairs next` : '')); },
-            skip: () => { this.setState(s => ({ mPick: (s.mPick + 1) % Math.max(1, cands.length) })); this.say('Showing the next candidate'); } };
+          let mt = {};
+          if (screen === 'match') {
+            const mi = inboxItem(S.matchId);
+            const cands = (CF.CANDIDATES[mi.id] || genericCands(mi)).filter(cd => !S.mAgentsOff.includes(cd.agent));
+            const pick = cands[Math.min(S.mPick, Math.max(0, cands.length - 1))];
+            const fieldsRaw = CF.MATCH_FIELDS[mi.id] && S.mPick === 0 ? CF.MATCH_FIELDS[mi.id] : genericFields(mi, pick);
+            mt = { icon: KIND_ICON[mi.kind] || 'description', file: mi.file, fileMeta: `${mi.kind} · ${mi.size} · embedded title ${mi.conf >= 90 ? 'present' : 'unreliable'}`,
+              query: S.mq || (mi.conf ? mi.title.toLowerCase() + ' ' + mi.author.split(/[·/]/)[0].trim().toLowerCase() : 'ocr: “The Dispossessed … Anarres”'),
+              agents: (CF.AGENTS[mi.kind] || CF.AGENTS.Book).map(name => ({ name, on: !S.mAgentsOff.includes(name), pick: () => this.setState(s => ({ mPick: 0, mAgentsOff: s.mAgentsOff.includes(name) ? s.mAgentsOff.filter(x => x !== name) : s.mAgentsOff.concat(name) })) })),
+              candSub: cands.length ? `${cands.length} results · best first` : 'No results from the selected sources',
+              cands: cands.map((cd, i) => { const t = confTok(cd.conf); return { title: cd.title, line: [cd.author, cd.year, cd.edition].filter(Boolean).join(' · '), agent: cd.agent, conf: cd.conf, on: i === S.mPick,
+                cv: cover({ ...mi, kind: mi.kind === 'Document' ? 'Book' : mi.kind, hue: cd.hue || mi.hue, title: cd.title }, 40, ['Audiobook', 'Music'].includes(mi.kind) ? 40 : 58, { bare: true }),
+                confSt: { color: R.status[t[1]] }, bar: { width: cd.conf + '%', background: R.status[t[1]] }, pick: () => this.setState({ mPick: i, mOff: [] }) }; }),
+              fields: fieldsRaw.map(([k, old, nu], i) => { const on = !S.mOff.includes(i); return { k, old: old || 'empty', nu, on, oldCls: 'lm-old' + (!old ? ' empty' : '') + (!on ? ' kept' : ''), box: on ? 'check_box' : 'check_box_outline_blank', boxSt: { color: on ? priText : c.ink2, fontSize: '20px', fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0" },
+                pick: () => this.setState(s => ({ mOff: s.mOff.includes(i) ? s.mOff.filter(x => x !== i) : s.mOff.concat(i) })) }; }),
+              applyCount: `${fieldsRaw.length - S.mOff.length} of ${fieldsRaw.length} fields`,
+              apply: () => { if (!pick) return; if (!mi.id.startsWith('cat:')) setIb(mi.id, { matched: true, conf: 100 }); this.back(); this.say(`Matched to ${pick.title} · ${pick.agent}` + (mi.fixes.length && !(S.inbox[mi.id] || {}).fixed ? ` · ${mi.fixes.length} repairs next` : '')); },
+              skip: () => { this.setState(s => ({ mPick: (s.mPick + 1) % Math.max(1, cands.length) })); this.say('Showing the next candidate'); } };
+          }
 
           // File repair
-          const ri = inboxItem(S.repairId);
-          const rst = S.inbox[ri.id] || {};
-          const fixedAll = !!rst.fixed;
-          const issues = ri.fixes.map(f => [f, ...CF.FIXES[f]]);
-          const selected = issues.filter(([f]) => !S.rOff.includes(f));
-          const penalty = list => list.reduce((a, x) => a + SEV_W[x[1]], 0);
-          const before = 100 - penalty(issues), after = 100 - penalty(issues.filter(([f]) => S.rOff.includes(f)));
-          const score = fixedAll ? after : before;
-          const isText = ['Book', 'Document', 'Web Fiction'].includes(ri.kind) && issues.some(([f]) => ['encoding', 'hyphen', 'fonts', 'ocr', 'convert'].includes(f));
-          const isAudio = ['Audiobook', 'Music'].includes(ri.kind) && issues.some(([f]) => f === 'loudness' || f === 'tags');
-          const showAfter = fixedAll || S.rView === 'after';
-          const scoreTok = score >= 90 ? 'completed' : score >= 70 ? 'hiatus' : 'failed';
-          const rp = { title: ri.title, file: ri.file, fileMeta: `${ri.kind} · ${ri.size}`, cv: cover({ ...ri, kind: ri.kind === 'Document' ? 'Book' : ri.kind }, 48, ['Audiobook', 'Music'].includes(ri.kind) ? 48 : 68, { bare: true }),
-            score, scoreNote: issues.length ? (fixedAll ? `/100 · was ${before}` : `/100 → ${after} after repair`) : '/100',
-            stateIcon: fixedAll || !issues.length ? 'verified' : S.repairing ? 'autorenew' : 'build', stateLabel: fixedAll || !issues.length ? 'Healthy' : S.repairing ? 'Repairing…' : issues.length + ' problems',
-            stateSt: { color: R.status[fixedAll || !issues.length ? 'completed' : S.repairing ? 'downloading' : scoreTok] }, bar: { width: score + '%', background: R.status[scoreTok] },
-            listTitle: issues.length ? 'Problems found' : 'Checks', listSub: issues.length ? `${issues.filter(x => x[1] === 'error').length} errors · ${issues.filter(x => x[1] === 'warning').length} warnings · ${issues.filter(x => x[1] === 'info').length} suggestions` : 'Validated just now', healthy: !issues.length,
-            issues: issues.map(([f, sev, problem, fix, b, a]) => { const on = !S.rOff.includes(f); const done = fixedAll && on; return { problem, fix: done ? 'Fixed · ' + fix.charAt(0).toLowerCase() + fix.slice(1) : fix, before: b, after: a, on, done,
-              sevIcon: done ? 'check_circle' : CF.SEVERITY[sev][1], sevSt: { color: R.status[done ? 'completed' : CF.SEVERITY[sev][0]], fontSize: '22px' }, beforeSt: { textDecoration: 'line-through', color: c.ink2 },
-              switchCls: 'cf-switch' + (done ? ' done' : on ? ' on' : ''), pick: () => { if (!done) this.setState(s => ({ rOff: s.rOff.includes(f) ? s.rOff.filter(x => x !== f) : s.rOff.concat(f) })); } }; }),
-            hasPreview: isText || isAudio, textPreview: isText, audioPreview: isAudio,
-            views: [['before', 'Before'], ['after', 'After']].map(([id, name]) => ({ name, on: (showAfter ? 'after' : 'before') === id, pick: () => this.setState({ rView: id }) })),
-            sample: showAfter ? 'The signal reached Red Coast Base at dawn. Ye Wenjie read it twice, then wrote in the log: “We are here.”' : 'The sig- nal reached Red Coast Base at dawn. Ye Wen- jie read it twice, then wrote in the log: â€œWe are here.â€\u009d',
-            pageSt: showAfter ? { padding: '16px 18px', borderRadius: 'var(--rt)', background: P.reader[S.reader].bg, color: P.reader[S.reader].ink, font: `400 ${FONT_STEPS[S.fontStep]}px/1.6 "Source Serif 4",Georgia,serif` } : { padding: '16px 18px', borderRadius: 'var(--rt)', background: P.reader[S.reader].bg, color: P.reader[S.reader].ink, font: '400 11px/1.25 "Times New Roman",serif', textAlign: 'justify' },
-            wave: Array.from({ length: 34 }, (_, i) => { const raw = .25 + .75 * Math.abs(Math.sin(i * 1.3) * Math.cos(i * .37)); const h = showAfter ? .55 + .2 * Math.abs(Math.sin(i * 1.9)) : raw; return { st: { flex: 1, height: Math.round(h * 100) + '%', borderRadius: '2px', background: showAfter ? c.pri : (raw > .85 ? R.status.failed : rgba(c.ink, .45)) } }; }),
-            audioAria: showAfter ? 'Waveform after repair: steady loudness around −18 LUFS' : 'Waveform before repair: loudness swings from −11 to −24 LUFS with clipped peaks',
-            footTitle: fixedAll ? 'Repaired · original kept' : issues.length ? `${selected.length} of ${issues.length} repairs selected` : 'Nothing to repair', footSub: fixedAll ? 'Undo from Settings → Maintenance' : `Health ${before} → ${after}`,
-            canRun: !fixedAll && !S.repairing && selected.length > 0, runIcon: fixedAll ? 'done_all' : S.repairing ? 'hourglass_top' : 'build', runLabel: fixedAll ? 'Done' : S.repairing ? 'Repairing' : 'Repair ' + selected.length,
-            runSt: !fixedAll && !S.repairing && selected.length ? {} : { background: c.surf2, color: c.ink2, boxShadow: 'none', cursor: 'default' },
-            run: () => { if (fixedAll || S.repairing || !selected.length) return; this.setState({ repairing: true }); setTimeout(() => { this.setState(s => ({ repairing: false, inbox: ri.id.startsWith('cat:') ? s.inbox : { ...s.inbox, [ri.id]: { ...(s.inbox[ri.id] || {}), fixed: true } } })); this.say(`${selected.length} repairs applied · ${ri.title}`); }, 1100); } };
+          let rp = {};
+          if (screen === 'repair') {
+            const SEV_W = { error: 18, warning: 9, info: 4 };
+            const ri = inboxItem(S.repairId);
+            const rst = S.inbox[ri.id] || {};
+            const fixedAll = !!rst.fixed;
+            const issues = ri.fixes.map(f => [f, ...CF.FIXES[f]]);
+            const selected = issues.filter(([f]) => !S.rOff.includes(f));
+            const penalty = list => list.reduce((a, x) => a + SEV_W[x[1]], 0);
+            const before = 100 - penalty(issues), after = 100 - penalty(issues.filter(([f]) => S.rOff.includes(f)));
+            const score = fixedAll ? after : before;
+            const isText = ['Book', 'Document', 'Web Fiction'].includes(ri.kind) && issues.some(([f]) => ['encoding', 'hyphen', 'fonts', 'ocr', 'convert'].includes(f));
+            const isAudio = ['Audiobook', 'Music'].includes(ri.kind) && issues.some(([f]) => f === 'loudness' || f === 'tags');
+            const showAfter = fixedAll || S.rView === 'after';
+            const scoreTok = score >= 90 ? 'completed' : score >= 70 ? 'hiatus' : 'failed';
+            rp = { title: ri.title, file: ri.file, fileMeta: `${ri.kind} · ${ri.size}`, cv: cover({ ...ri, kind: ri.kind === 'Document' ? 'Book' : ri.kind }, 48, ['Audiobook', 'Music'].includes(ri.kind) ? 48 : 68, { bare: true }),
+              score, scoreNote: issues.length ? (fixedAll ? `/100 · was ${before}` : `/100 → ${after} after repair`) : '/100',
+              stateIcon: fixedAll || !issues.length ? 'verified' : S.repairing ? 'autorenew' : 'build', stateLabel: fixedAll || !issues.length ? 'Healthy' : S.repairing ? 'Repairing…' : issues.length + ' problems',
+              stateSt: { color: R.status[fixedAll || !issues.length ? 'completed' : S.repairing ? 'downloading' : scoreTok] }, bar: { width: score + '%', background: R.status[scoreTok] },
+              listTitle: issues.length ? 'Problems found' : 'Checks', listSub: issues.length ? `${issues.filter(x => x[1] === 'error').length} errors · ${issues.filter(x => x[1] === 'warning').length} warnings · ${issues.filter(x => x[1] === 'info').length} suggestions` : 'Validated just now', healthy: !issues.length,
+              issues: issues.map(([f, sev, problem, fix, b, a]) => { const on = !S.rOff.includes(f); const done = fixedAll && on; return { problem, fix: done ? 'Fixed · ' + fix.charAt(0).toLowerCase() + fix.slice(1) : fix, before: b, after: a, on, done,
+                sevIcon: done ? 'check_circle' : CF.SEVERITY[sev][1], sevSt: { color: R.status[done ? 'completed' : CF.SEVERITY[sev][0]], fontSize: '22px' }, beforeSt: { textDecoration: 'line-through', color: c.ink2 },
+                switchCls: 'cf-switch' + (done ? ' done' : on ? ' on' : ''), pick: () => { if (!done) this.setState(s => ({ rOff: s.rOff.includes(f) ? s.rOff.filter(x => x !== f) : s.rOff.concat(f) })); } }; }),
+              hasPreview: isText || isAudio, textPreview: isText, audioPreview: isAudio,
+              views: [['before', 'Before'], ['after', 'After']].map(([id, name]) => ({ name, on: (showAfter ? 'after' : 'before') === id, pick: () => this.setState({ rView: id }) })),
+              sample: showAfter ? 'The signal reached Red Coast Base at dawn. Ye Wenjie read it twice, then wrote in the log: “We are here.”' : 'The sig- nal reached Red Coast Base at dawn. Ye Wen- jie read it twice, then wrote in the log: â€œWe are here.â€\u009d',
+              pageSt: showAfter ? { padding: '16px 18px', borderRadius: 'var(--rt)', background: P.reader[S.reader].bg, color: P.reader[S.reader].ink, font: `400 ${FONT_STEPS[S.fontStep]}px/1.6 "Source Serif 4",Georgia,serif` } : { padding: '16px 18px', borderRadius: 'var(--rt)', background: P.reader[S.reader].bg, color: P.reader[S.reader].ink, font: '400 11px/1.25 "Times New Roman",serif', textAlign: 'justify' },
+              wave: Array.from({ length: 34 }, (_, i) => { const raw = .25 + .75 * Math.abs(Math.sin(i * 1.3) * Math.cos(i * .37)); const h = showAfter ? .55 + .2 * Math.abs(Math.sin(i * 1.9)) : raw; return { st: { flex: 1, height: Math.round(h * 100) + '%', borderRadius: '2px', background: showAfter ? c.pri : (raw > .85 ? R.status.failed : rgba(c.ink, .45)) } }; }),
+              audioAria: showAfter ? 'Waveform after repair: steady loudness around −18 LUFS' : 'Waveform before repair: loudness swings from −11 to −24 LUFS with clipped peaks',
+              footTitle: fixedAll ? 'Repaired · original kept' : issues.length ? `${selected.length} of ${issues.length} repairs selected` : 'Nothing to repair', footSub: fixedAll ? 'Undo from Settings → Maintenance' : `Health ${before} → ${after}`,
+              canRun: !fixedAll && !S.repairing && selected.length > 0, runIcon: fixedAll ? 'done_all' : S.repairing ? 'hourglass_top' : 'build', runLabel: fixedAll ? 'Done' : S.repairing ? 'Repairing' : 'Repair ' + selected.length,
+              runSt: !fixedAll && !S.repairing && selected.length ? {} : { background: c.surf2, color: c.ink2, boxShadow: 'none', cursor: 'default' },
+              run: () => { if (fixedAll || S.repairing || !selected.length) return; this.setState({ repairing: true }); setTimeout(() => { this.setState(s => ({ repairing: false, inbox: ri.id.startsWith('cat:') ? s.inbox : { ...s.inbox, [ri.id]: { ...(s.inbox[ri.id] || {}), fixed: true } } })); this.say(`${selected.length} repairs applied · ${ri.title}`); }, 1100); } };
+          }
 
           // Sort rules
-          const sample = { books: 'tbp', audiobooks: 'rec', comics: 'saga', movies: 'arr', tv: 'tz', music: 'kob', webfiction: 'hfy' };
-          const rules = Object.entries(CF.NAMING).map(([lib, n]) => { const cur = n.options.find(o => o[0] === S.naming[lib]) || n.options[0]; const ex = CF.INBOX.find(x => x.id === sample[lib]);
-            return { name: n.name, icon: n.icon, parts: CF.templateParts(cur[2]).map(p => ({ text: p.text, cls: p.token ? 'lm-token' : '' })), example: '/Media/' + CF.applyTemplate(cur[2], ex.vals),
-              opts: n.options.map(([id, name]) => ({ name, on: cur[0] === id, pick: () => this.setState(s => ({ naming: { ...s.naming, [lib]: id } })) })) }; });
-          const dryRun = live.filter(r => r.status !== 'dup' && r.status !== 'unmatched').map(r => ({ from: r.it.file, to: destOf(r.it) }));
-          const fileModes = [['move', 'Move', 'drive_file_move'], ['copy', 'Copy', 'file_copy'], ['link', 'Hard link', 'link']].map(([id, name, icon]) => ({ name, icon, on: S.fileMode === id, pick: () => this.setState({ fileMode: id }) }));
-          const sw = (k, name, sub) => ({ name, sub, on: !!S[k], cls: 'cf-switch' + (S[k] ? ' on' : ''), pick: () => this.setState(s => ({ [k]: !s[k] })) });
-          const orgSwitches = [sw('keepOriginals', 'Keep originals for 30 days', 'Undo any rename, move or repair'), sw('writeMeta', 'Write metadata into files', 'EPUB OPF, ID3, MP4 and ComicInfo.xml'), sw('safeNames', 'Safe file names', 'Replace : ? * and trailing dots for SMB and Windows')];
+          let rules = [], dryRun = [], fileModes = [], orgSwitches = [];
+          if (screen === 'organize') {
+            const sample = { books: 'tbp', audiobooks: 'rec', comics: 'saga', movies: 'arr', tv: 'tz', music: 'kob', webfiction: 'hfy' };
+            rules = Object.entries(CF.NAMING).map(([lib, n]) => { const cur = n.options.find(o => o[0] === S.naming[lib]) || n.options[0]; const ex = CF.INBOX.find(x => x.id === sample[lib]);
+              return { name: n.name, icon: n.icon, parts: CF.templateParts(cur[2]).map(p => ({ text: p.text, cls: p.token ? 'lm-token' : '' })), example: '/Media/' + CF.applyTemplate(cur[2], ex.vals),
+                opts: n.options.map(([id, name]) => ({ name, on: cur[0] === id, pick: () => this.setState(s => ({ naming: { ...s.naming, [lib]: id } })) })) }; });
+            dryRun = live.filter(r => r.status !== 'dup' && r.status !== 'unmatched').map(r => ({ from: r.it.file, to: destOf(r.it) }));
+            fileModes = [['move', 'Move', 'drive_file_move'], ['copy', 'Copy', 'file_copy'], ['link', 'Hard link', 'link']].map(([id, name, icon]) => ({ name, icon, on: S.fileMode === id, pick: () => this.setState({ fileMode: id }) }));
+            const sw = (k, name, sub) => ({ name, sub, on: !!S[k], cls: 'cf-switch' + (S[k] ? ' on' : ''), pick: () => this.setState(s => ({ [k]: !s[k] })) });
+            orgSwitches = [sw('keepOriginals', 'Keep originals for 30 days', 'Undo any rename, move or repair'), sw('writeMeta', 'Write metadata into files', 'EPUB OPF, ID3, MP4 and ComicInfo.xml'), sw('safeNames', 'Safe file names', 'Replace : ? * and trailing dots for SMB and Windows')];
+          }
 
           // Tag explorer
-          const tq = S.tq.trim().toLowerCase();
-          const tagKey = (g, t) => g + '|' + t;
-          const tagGroups = CF.TAG_GROUPS.map(([name, icon, tags]) => ({ name, icon, tags: tags.filter(([t]) => !tq || t.toLowerCase().includes(tq)).map(([t, n, src]) => {
-            const parts = t.split(' › '); const leaf = parts.pop(); const key = tagKey(name, t); const on = S.tagSel === key;
-            return { leaf, crumb: parts.length ? parts.join(' › ') + ' ›' : '', hasCrumb: parts.length > 0, count: n, on, srcIcon: CF.TAG_SOURCES[src][0], aria: `${t}, ${n} items, from ${CF.TAG_SOURCES[src][1]}`, pick: () => this.setState({ tagSel: on ? null : key }) }; }) }))
-            .filter(g => g.tags.length).map(g => ({ ...g, count: g.tags.length }));
-          let tagSel = null;
-          if (S.tagSel) {
-            const [gname, t] = S.tagSel.split('|'); const g = CF.TAG_GROUPS.find(x => x[0] === gname); const row = g && g[2].find(x => x[0] === t);
-            if (row) { const parts = t.split(' › '); const leaf = parts[parts.length - 1]; const kw = leaf.toLowerCase().split(/\s+/)[0];
-              let hits = CF.CATALOG.filter(it => (it.tags.join(' ') + ' ' + it.about + ' ' + it.kind).toLowerCase().includes(kw));
-              if (hits.length < 3) hits = hits.concat(CF.CATALOG.filter(x => !hits.includes(x)).slice(0, 3 - hits.length + (t.length % 3)));
-              tagSel = { leaf, crumb: gname + (parts.length > 1 ? ' › ' + parts.slice(0, -1).join(' › ') : ''), count: row[1], origin: 'Added by ' + CF.TAG_SOURCES[row[2]][1] + (row[2] === 'auto' ? ' from subjects and genres' : row[2] === 'calibre' ? ' · hierarchical tag' : row[2] === 'plex' || row[2] === 'jellyfin' ? ' · genre / collection' : ''),
-                items: hits.slice(0, 6).map(it => ({ title: it.title, open: () => this.openDetail(it), cv: cover(it, 44, LISTEN.includes(it.kind) ? 44 : 62, { bare: true }) })),
-                actions: [['edit', 'Rename'], ['call_merge', 'Merge into…'], ['account_tree', 'Move'], ['auto_awesome', 'Make a rule']].map(([icon, name]) => ({ icon, name, pick: () => this.say(name.replace('…', '') + ' · ' + leaf) })) }; }
+          let tagGroups = [], tagSel = null, tagTotal = 0, autoRules = [];
+          if (screen === 'tags') {
+            const tq = S.tq.trim().toLowerCase();
+            const tagKey = (g, t) => g + '|' + t;
+            tagGroups = CF.TAG_GROUPS.map(([name, icon, tags]) => ({ name, icon, tags: tags.filter(([t]) => !tq || t.toLowerCase().includes(tq)).map(([t, n, src]) => {
+              const parts = t.split(' › '); const leaf = parts.pop(); const key = tagKey(name, t); const on = S.tagSel === key;
+              return { leaf, crumb: parts.length ? parts.join(' › ') + ' ›' : '', hasCrumb: parts.length > 0, count: n, on, srcIcon: CF.TAG_SOURCES[src][0], aria: `${t}, ${n} items, from ${CF.TAG_SOURCES[src][1]}`, pick: () => this.setState({ tagSel: on ? null : key }) }; }) }))
+              .filter(g => g.tags.length).map(g => ({ ...g, count: g.tags.length }));
+            if (S.tagSel) {
+              const [gname, t] = S.tagSel.split('|'); const g = CF.TAG_GROUPS.find(x => x[0] === gname); const row = g && g[2].find(x => x[0] === t);
+              if (row) { const parts = t.split(' › '); const leaf = parts[parts.length - 1]; const kw = leaf.toLowerCase().split(/\s+/)[0];
+                let hits = CF.CATALOG.filter(it => (it.tags.join(' ') + ' ' + it.about + ' ' + it.kind).toLowerCase().includes(kw));
+                if (hits.length < 3) hits = hits.concat(CF.CATALOG.filter(x => !hits.includes(x)).slice(0, 3 - hits.length + (t.length % 3)));
+                tagSel = { leaf, crumb: gname + (parts.length > 1 ? ' › ' + parts.slice(0, -1).join(' › ') : ''), count: row[1], origin: 'Added by ' + CF.TAG_SOURCES[row[2]][1] + (row[2] === 'auto' ? ' from subjects and genres' : row[2] === 'calibre' ? ' · hierarchical tag' : row[2] === 'plex' || row[2] === 'jellyfin' ? ' · genre / collection' : ''),
+                  items: hits.slice(0, 6).map(it => ({ title: it.title, open: () => this.openDetail(it), cv: cover(it, 44, LISTEN.includes(it.kind) ? 44 : 62, { bare: true }) })),
+                  actions: [['edit', 'Rename'], ['call_merge', 'Merge into…'], ['account_tree', 'Move'], ['auto_awesome', 'Make a rule']].map(([icon, name]) => ({ icon, name, pick: () => this.say(name.replace('…', '') + ' · ' + leaf) })) }; }
+            }
+            tagTotal = CF.TAG_GROUPS.reduce((a, g) => a + g[2].length, 0);
+            autoRules = CF.AUTO_TAG_RULES.map(([when, tags], i) => ({ when, tags, on: S.autoRules[i], cls: 'cf-switch' + (S.autoRules[i] ? ' on' : ''), pick: () => this.setState(s => ({ autoRules: s.autoRules.map((v, j) => j === i ? !v : v) })) }));
           }
-          const tagTotal = CF.TAG_GROUPS.reduce((a, g) => a + g[2].length, 0);
-          const autoRules = CF.AUTO_TAG_RULES.map(([when, tags], i) => ({ when, tags, on: S.autoRules[i], cls: 'cf-switch' + (S.autoRules[i] ? ' on' : ''), pick: () => this.setState(s => ({ autoRules: s.autoRules.map((v, j) => j === i ? !v : v) })) }));
-          const inboxLine = live.length ? `${live.length} in inbox · ${nReview} to review · ${cnt('repair')} to repair` : 'Inbox clear · everything is filed';
 
           // Calibre plugins (manifest-rendered settings)
-          const pv = (pid, i, def) => (S.pluginVals[pid + ':' + i] !== undefined ? S.pluginVals[pid + ':' + i] : def);
-          const setPv = (pid, i, v) => this.setState(s => ({ pluginVals: { ...s.pluginVals, [pid + ':' + i]: v } }));
-          const visiblePlugins = CF.PLUGINS.filter(pl => !pl.adult);
-          const plugins = visiblePlugins.map(pl => { const open = S.pluginOpen === pl.id; const enabled = S.pluginOff.indexOf(pl.id) < 0;
-            const fields = pl.fields.map(([type, label, detail, def], i) => {
-              const base = { label, detail, isSwitch: type === 'switch', isText: type === 'text' || type === 'secret', isSeg: type === 'seg', isChips: type === 'chips' };
-              if (type === 'switch') { const on = !!pv(pl.id, i, def); return { ...base, on, cls: 'cf-switch' + (on ? ' on' : ''), pick: () => setPv(pl.id, i, !on) }; }
-              if (type === 'seg') { const cur = pv(pl.id, i, def[0]); return { ...base, opts: def.map(name => ({ name, on: cur === name, pick: () => setPv(pl.id, i, name) })) }; }
-              if (type === 'chips') { const cur = pv(pl.id, i, def); return { ...base, opts: def.map(name => ({ name, on: cur.includes(name), pick: () => setPv(pl.id, i, cur.includes(name) ? cur.filter(x => x !== name) : cur.concat(name)) })) }; }
-              return { ...base, inputType: type === 'secret' ? 'password' : 'text', value: pv(pl.id, i, def), placeholder: label, change: e => setPv(pl.id, i, e.target.value) };
-            });
-            const [hs, arg] = pl.handoff.split(':');
-            return { name: pl.name, version: pl.version, icon: pl.icon, desc: pl.desc, note: pl.note, core: pl.core, lines: pl.lines.toLocaleString('en-US'), caps: pl.caps.map(name => ({ name })), open, chev: open ? 'expand_less' : 'expand_more',
-              toggle: () => this.setState({ pluginOpen: open ? null : pl.id }), fields, enabled, enCls: 'cf-switch' + (enabled ? ' on' : ''), enLabel: enabled ? 'Enabled' : 'Disabled',
-              toggleEnabled: () => this.setState(s => ({ pluginOff: enabled ? s.pluginOff.concat(pl.id) : s.pluginOff.filter(x => x !== pl.id) })),
-              runLabel: { Import: 'Import', Repair: 'Scan', Follow: 'Follow', Match: 'Run', Tag: 'Preview', Download: 'Download' }[pl.caps[0]] || 'Run', runSt: enabled ? {} : { background: c.surf2, color: c.ink2, boxShadow: 'none' },
-              run: () => {
-                if (!enabled) return;
-                this.say(pl.name + ' · running on device');
-                if (hs === 'detail') { this.openDetail(byId(arg)); }
-                else if (hs === 'match') { this.setState({ matchId: arg || 'dune', mPick: 0, mOff: [], mAgentsOff: [] }); this.push('match'); }
-                else if (hs === 'repair') { this.setState({ repairId: 'tbp', rOff: [], rView: 'after' }); this.push('repair'); }
-                else this.push(hs);
-              } }; });
+          let visiblePlugins = [], plugins = [];
+          if (screen === 'plugins') {
+            const pv = (pid, i, def) => (S.pluginVals[pid + ':' + i] !== undefined ? S.pluginVals[pid + ':' + i] : def);
+            const setPv = (pid, i, v) => this.setState(s => ({ pluginVals: { ...s.pluginVals, [pid + ':' + i]: v } }));
+            visiblePlugins = CF.PLUGINS.filter(pl => !pl.adult);
+            plugins = visiblePlugins.map(pl => { const open = S.pluginOpen === pl.id; const enabled = S.pluginOff.indexOf(pl.id) < 0;
+              const fields = pl.fields.map(([type, label, detail, def], i) => {
+                const base = { label, detail, isSwitch: type === 'switch', isText: type === 'text' || type === 'secret', isSeg: type === 'seg', isChips: type === 'chips' };
+                if (type === 'switch') { const on = !!pv(pl.id, i, def); return { ...base, on, cls: 'cf-switch' + (on ? ' on' : ''), pick: () => setPv(pl.id, i, !on) }; }
+                if (type === 'seg') { const cur = pv(pl.id, i, def[0]); return { ...base, opts: def.map(name => ({ name, on: cur === name, pick: () => setPv(pl.id, i, name) })) }; }
+                if (type === 'chips') { const cur = pv(pl.id, i, def); return { ...base, opts: def.map(name => ({ name, on: cur.includes(name), pick: () => setPv(pl.id, i, cur.includes(name) ? cur.filter(x => x !== name) : cur.concat(name)) })) }; }
+                return { ...base, inputType: type === 'secret' ? 'password' : 'text', value: pv(pl.id, i, def), placeholder: label, change: e => setPv(pl.id, i, e.target.value) };
+              });
+              const [hs, arg] = pl.handoff.split(':');
+              return { name: pl.name, version: pl.version, icon: pl.icon, desc: pl.desc, note: pl.note, core: pl.core, lines: pl.lines.toLocaleString('en-US'), caps: pl.caps.map(name => ({ name })), open, chev: open ? 'expand_less' : 'expand_more',
+                toggle: () => this.setState({ pluginOpen: open ? null : pl.id }), fields, enabled, enCls: 'cf-switch' + (enabled ? ' on' : ''), enLabel: enabled ? 'Enabled' : 'Disabled',
+                toggleEnabled: () => this.setState(s => ({ pluginOff: enabled ? s.pluginOff.concat(pl.id) : s.pluginOff.filter(x => x !== pl.id) })),
+                runLabel: { Import: 'Import', Repair: 'Scan', Follow: 'Follow', Match: 'Run', Tag: 'Preview', Download: 'Download' }[pl.caps[0]] || 'Run', runSt: enabled ? {} : { background: c.surf2, color: c.ink2, boxShadow: 'none' },
+                run: () => {
+                  if (!enabled) return;
+                  this.say(pl.name + ' · running on device');
+                  if (hs === 'detail') { this.openDetail(byId(arg)); }
+                  else if (hs === 'match') { this.setState({ matchId: arg || 'dune', mPick: 0, mOff: [], mAgentsOff: [] }); this.push('match'); }
+                  else if (hs === 'repair') { this.setState({ repairId: 'tbp', rOff: [], rView: 'after' }); this.push('repair'); }
+                  else this.push(hs);
+                } }; });
+          }
           // ── Navigation chrome ──
           const activeTab = ['search', 'onboarding'].includes(screen) ? '' : S.tab;
           const navOnBg = c.priC, navOnFg = R.onPriC;
-          const navItems = NAV.map(([id, glyph, label]) => { const on = activeTab === id; return { label, glyph, current: on ? 'page' : undefined, pick: () => this.nav(id),
+          const navItems = tabsNav ? NAV.map(([id, glyph, label]) => { const on = activeTab === id; return { label, glyph, current: on ? 'page' : undefined, pick: () => this.nav(id),
             pill: { width: '56px', height: '32px', borderRadius: T.layout === 'compose' ? '16px' : 'var(--rs)', display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? navOnBg : 'transparent', boxShadow: on ? 'var(--ctash)' : 'none', animation: on ? 'var(--pulse)' : 'none' },
             icon: { fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0", color: on ? navOnFg : c.ink2 },
-            lab: { font: `${on ? 700 : 500} 11px/1 ${L.lf}`, letterSpacing: L.tt === 'uppercase' ? '.08em' : '0', textTransform: L.tt, color: on ? c.ink : c.ink2, whiteSpace: 'nowrap' } }; });
-          const rot = Math.max(0, NAV.findIndex(n => n[0] === S.tab));
-          const pivots = pushed ? [{ label: TITLES[screen].toLowerCase(), current: 'page', pick: () => {}, st: { flex: 'none', cursor: 'default', color: c.ink } }]
-            : NAV.slice(rot).concat(NAV.slice(0, rot)).map(([id, , label], i) => ({ label: label.toLowerCase(), current: i === 0 ? 'page' : undefined, pick: () => this.nav(id), st: { flex: 'none', color: i === 0 ? c.ink : rgba(c.ink, .45), textShadow: i === 0 && E.glow ? `0 0 14px ${glowC}` : 'none' } }));
-          const circ = (glyph, label, pick, on) => ({ glyph, label, pick, on: !!on, st: { width: '44px', height: '44px', flex: 'none', borderRadius: '50%', border: `2px solid ${on ? c.pri : c.ink}`, background: on ? c.pri : 'transparent', color: on ? qOnPri : c.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: on && E.glow ? `0 0 14px ${glowC}` : 'none' } });
-          const metroBar = [pushed ? circ('arrow_back', 'Back', () => this.back()) : circ('search', 'Search', () => this.push('search'), screen === 'search'), circ(S.playing ? 'pause' : 'play_arrow', S.playing ? 'Pause' : 'Play', () => this.setState(s => ({ playing: !s.playing })), S.playing), circ('cast', 'Cast', () => this.say('Cast · Living Room TV available')), circ('palette', 'Themes', () => { if (screen !== 'themes') this.push('themes'); }, screen === 'themes')];
-          const sideItems = NAV.map(([id, glyph, label]) => { const on = activeTab === id; return { glyph, label, current: on ? 'page' : undefined, pick: () => this.nav(id),
+            lab: { font: `${on ? 700 : 500} 11px/1 ${L.lf}`, letterSpacing: L.tt === 'uppercase' ? '.08em' : '0', textTransform: L.tt, color: on ? c.ink : c.ink2, whiteSpace: 'nowrap' } }; }) : [];
+          let pivots = [], metroBar = [];
+          if (tiles) {
+            const rot = Math.max(0, NAV.findIndex(n => n[0] === S.tab));
+            pivots = pushed ? [{ label: TITLES[screen].toLowerCase(), current: 'page', pick: () => {}, st: { flex: 'none', cursor: 'default', color: c.ink } }]
+              : NAV.slice(rot).concat(NAV.slice(0, rot)).map(([id, , label], i) => ({ label: label.toLowerCase(), current: i === 0 ? 'page' : undefined, pick: () => this.nav(id), st: { flex: 'none', color: i === 0 ? c.ink : rgba(c.ink, .45), textShadow: i === 0 && E.glow ? `0 0 14px ${glowC}` : 'none' } }));
+            const circ = (glyph, label, pick, on) => ({ glyph, label, pick, on: !!on, st: { width: '44px', height: '44px', flex: 'none', borderRadius: '50%', border: `2px solid ${on ? c.pri : c.ink}`, background: on ? c.pri : 'transparent', color: on ? qOnPri : c.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: on && E.glow ? `0 0 14px ${glowC}` : 'none' } });
+            metroBar = [pushed ? circ('arrow_back', 'Back', () => this.back()) : circ('search', 'Search', () => this.push('search'), screen === 'search'), circ(S.playing ? 'pause' : 'play_arrow', S.playing ? 'Pause' : 'Play', () => this.setState(s => ({ playing: !s.playing })), S.playing), circ('cast', 'Cast', () => this.say('Cast · Living Room TV available')), circ('palette', 'Themes', () => { if (screen !== 'themes') this.push('themes'); }, screen === 'themes')];
+          }
+          const sideItems = side ? NAV.map(([id, glyph, label]) => { const on = activeTab === id; return { glyph, label, current: on ? 'page' : undefined, pick: () => this.nav(id),
             st: { width: '72px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', padding: '12px 0', color: on ? priText : c.ink2, boxShadow: on ? `inset 2px 0 0 ${c.pri}` : 'none', font: `600 10px/1 ${L.lf}`, letterSpacing: '.02em', textTransform: 'uppercase' },
-            icon: { fontSize: '22px', fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0" } }; });
-          const RAIL = [['home', 'HOME'], ['library', 'LIBRARY'], ['discover', 'DISCOVER'], ['downloads', 'DOWNLOADS'], ['search', 'SEARCH'], ['settings', 'SETTINGS']];
-          const tint = [c.sec2, c.surf2, c.sec, c.surf2, c.sec2, c.sec];
-          const hs = [60, 48, 56, 48, 52, 48];
-          const railActive = screen === 'search' ? 'search' : S.tab;
-          const rail = RAIL.map(([id, label], i) => { const on = railActive === id; const bg = on ? c.pri : tint[i]; return { label, code: '0' + (i + 1) + '-' + (4471 + i * 17), current: on ? 'page' : undefined,
-            pick: () => id === 'search' ? (screen === 'search' ? null : this.push('search')) : this.nav(id),
-            st: { position: 'relative', flex: 'none', height: hs[i] + 'px', width: CF.px(R.frame.rail), background: bg, color: pickInk(bg, [c.bg, c.onpri, c.ink]), display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', padding: '0 8px 5px 0', font: '700 12px/1 Antonio,sans-serif', letterSpacing: '.1em', boxShadow: on ? 'var(--ctash)' : 'none', animation: on ? 'var(--pulse)' : 'none' } }; });
-
-          const lcReadouts = [['BOOKS', '412', c.sec2], ['SYNC', offline ? 'ERR' : '2M', offline ? c.err : c.surf2], ['HFY', '+8', c.sec]].map(([k, v, bg], i, a) => ({ k, v,
-            st: { flex: 'none', display: 'flex', alignItems: 'center', gap: '4px', height: '20px', padding: '0 2px', background: 'transparent', color: CF.contrast.ensure(bg, [c.bg], 4.5), font: '700 12px/1 Antonio,sans-serif' } }));
+            icon: { fontSize: '22px', fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0" } }; }) : [];
+          let rail = [], lcReadouts = [];
+          if (sweep) {
+            const RAIL = [['home', 'HOME'], ['library', 'LIBRARY'], ['discover', 'DISCOVER'], ['downloads', 'DOWNLOADS'], ['search', 'SEARCH'], ['settings', 'SETTINGS']];
+            const tint = [c.sec2, c.surf2, c.sec, c.surf2, c.sec2, c.sec];
+            const hs = [60, 48, 56, 48, 52, 48];
+            const railActive = screen === 'search' ? 'search' : S.tab;
+            rail = RAIL.map(([id, label], i) => { const on = railActive === id; const bg = on ? c.pri : tint[i]; return { label, code: '0' + (i + 1) + '-' + (4471 + i * 17), current: on ? 'page' : undefined,
+              pick: () => id === 'search' ? (screen === 'search' ? null : this.push('search')) : this.nav(id),
+              st: { position: 'relative', flex: 'none', height: hs[i] + 'px', width: CF.px(R.frame.rail), background: bg, color: pickInk(bg, [c.bg, c.onpri, c.ink]), display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', padding: '0 8px 5px 0', font: '700 12px/1 Antonio,sans-serif', letterSpacing: '.1em', boxShadow: on ? 'var(--ctash)' : 'none', animation: on ? 'var(--pulse)' : 'none' } }; });
+            lcReadouts = [['BOOKS', '412', c.sec2], ['SYNC', offline ? 'ERR' : '2M', offline ? c.err : c.surf2], ['HFY', '+8', c.sec]].map(([k, v, bg]) => ({ k, v,
+              st: { flex: 'none', display: 'flex', alignItems: 'center', gap: '4px', height: '20px', padding: '0 2px', background: 'transparent', color: CF.contrast.ensure(bg, [c.bg], 4.5), font: '700 12px/1 Antonio,sans-serif' } }));
+          }
           const posLabel = hms(S.pos * dur);
+          const art = screen === 'player' ? cover(now, sweep ? 200 : 248, sweep ? 200 : 248, { radius: now.kind === 'Music' ? '50%' : 'var(--ra)', shadow: '0 18px 40px rgba(0,0,0,.35)' }) : '';
+          const miniCover = showMini ? cover(now, 44, 44, { bare: true }) : '';
+          const qNow = screen === 'queue' ? { title: now.title, author: now.author, state: S.playing ? 'Playing' : 'Paused', cv: cover(now, 56, 56, { bare: true }) } : {};
+          const pluginTiers = screen === 'plugins' ? CF.PLUGIN_TIERS.map(([name, icon, tok, body]) => ({ name, icon, body, st: { color: R.status[tok], fontSize: '22px' } })) : [];
+          const tagSources = screen === 'tags' ? (this._tagSources || (this._tagSources = Object.values(CF.TAG_SOURCES).map(([icon, name]) => ({ icon, name })))) : [];
           return {
             vars, layoutId: T.layout, effectId: T.effect, lcarsReference: T.layout === 'sweep' && T.palette === 'lcars' && T.effect === 'flat' ? 'true' : 'false', embed: S.embed, shellClass: 'prototype-shell' + (S.embed ? ' embed' : '') + (R.motionOn ? '' : ' cf-anim-off'),
             themeName, effectName: T.layout === 'sweep' && T.effect !== 'flat' ? E.name + ' · LCARS-inspired' : E.name, motionName: T.motion, clampNote, systemVersion: CF.version,
@@ -6902,8 +6994,8 @@
             dt,
             nowTitle: now.title, nowAuthor: now.author, nowKind: now.kind, nowChapter: now.kind === 'Audiobook' ? 'Chapter ' + chapterN : now.kind === 'Podcast' ? 'Episode' : now.kind === 'Music' ? 'Album' : now.kind,
             nowSub: posLabel + ' / ' + hms(dur) + ' · ' + sp + '×', nowDetail: () => this.openDetail(now),
-            art: cover(now, sweep ? 200 : 248, sweep ? 200 : 248, { radius: now.kind === 'Music' ? '50%' : 'var(--ra)', shadow: '0 18px 40px rgba(0,0,0,.35)' }),
-            miniCover: cover(now, 44, 44, { bare: true }),
+            art,
+            miniCover,
             posLabel, durLabel: hms(dur), remainLabel: hms((1 - S.pos) * dur), posMil: Math.round(S.pos * 1000), seekSt: { '--fillPct': posPct + '%' },
             progSt: { width: posPct + '%' },
             seek: e => { const v = parseFloat(e.target.value); if (!isNaN(v)) this.setState({ pos: Math.max(0, Math.min(1, v / 1000)) }); },
@@ -6914,7 +7006,7 @@
             sleep: S.sleep, sleepLabel: S.sleep ? '12 min' : 'Sleep', toggleSleep: () => this.setState(s => ({ sleep: !s.sleep })),
             sleepSt: { color: S.sleep ? priText : c.ink, font: `600 11px/1 ${L.lf}`, letterSpacing: '.1em' },
             queueCount: S.queue.length, hasUpNext: S.queue.length > 0, upNext: S.queue.length ? byId(S.queue[0]).title : '',
-            qNow: { title: now.title, author: now.author, state: S.playing ? 'Playing' : 'Paused', cv: cover(now, 56, 56, { bare: true }) },
+            qNow,
             qList, qEmpty: S.queue.length === 0, qCountLabel: S.queue.length + (S.queue.length === 1 ? ' item' : ' items') + ' · ' + hms(S.queue.reduce((a, id) => a + (byId(id).dur || 0), 0)),
             qHistory, hasHistory: qHistory.length > 0,
             clearQueue: () => { this.setState({ queue: [] }); this.say('Queue cleared'); },
@@ -6952,7 +7044,7 @@
             obFinish: () => { this.nav('home'); this.say('Tour skipped · replay it from Settings'); },
             navItems,
             sPlugins: screen === 'plugins', plugins, pluginSub: visiblePlugins.length + ' from Kaleaon/calibre_plugins', adultHidden: CF.PLUGINS.some(pl => pl.adult), installPlugin: () => this.say('Choose a calibre plugin ZIP · its manifest is checked first'),
-            pluginTiers: CF.PLUGIN_TIERS.map(([name, icon, tok, body]) => ({ name, icon, body, st: { color: R.status[tok], fontSize: '22px' } })),
+            pluginTiers,
             sInbox: screen === 'inbox', sMatch: screen === 'match', sRepair: screen === 'repair', sOrganize: screen === 'organize', sTags: screen === 'tags',
             goInbox: () => this.push('inbox'), goOrganize: () => this.push('organize'), goTags: () => this.push('tags'), goDupes: () => { this.setState({ ibFilter: 'Duplicates' }); this.push('inbox'); },
             rescan: () => this.say('Watch folders scanned · no new files'), inboxLine, inboxBadge: String(live.length), hasInbox: live.length > 0,
@@ -6963,7 +7055,7 @@
             rp,
             rules, dryRun, dryRunSub: dryRun.length + ' files would move', fileModes, orgSwitches, changeRoot: () => this.say('Choose a folder · SAF picker'),
             tq: S.tq, onTagQuery: e => this.setState({ tq: e.target.value }), tagTotal, tagGroups, tagNoMatch: tagGroups.length === 0, hasTagSel: !!tagSel, tagSel: tagSel || {},
-            tagSources: Object.values(CF.TAG_SOURCES).map(([icon, name]) => ({ icon, name })), autoRules, newTag: () => this.say('New tag · pick a category, then a parent'),
+            tagSources, autoRules, newTag: () => this.say('New tag · pick a category, then a parent'),
           };
         }
       }
