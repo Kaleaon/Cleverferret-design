@@ -2048,6 +2048,7 @@
   const familyOf = (id) =>
     (FAMILIES.find((f) => f[1].includes(id)) || ["Other"])[0];
   const cache = {};
+  const resolveCache = Object.create(null);
 
   function palette(id, opts) {
     const enforce = !opts || opts.enforce !== false;
@@ -2146,9 +2147,17 @@
   // Theme → CSS custom properties shared by every surface (cards, CTAs, nav, reader).
   function resolve(theme, opts) {
     opts = opts || {};
+    const requested = { ...DEFAULT_THEME, ...(theme || {}) };
     const T = effectiveTheme(theme);
+    const enforce = opts.enforce !== false;
+    const reduced =
+      opts.reduced != null ? Boolean(opts.reduced) : prefersReducedMotion();
+    const readerKey = opts.reader || "sepia";
+    const cacheKey = `${T.layout}|${T.palette}|${T.effect}|${T.motion}|${enforce ? 1 : 0}|${reduced ? 1 : 0}|${readerKey}|${requested.layout}|${requested.palette}|${requested.effect}|${requested.motion}`;
+    if (resolveCache[cacheKey]) return resolveCache[cacheKey];
+
     const L = LAYOUTS[T.layout],
-      P = palette(T.palette, { enforce: opts.enforce !== false }),
+      P = palette(T.palette, { enforce }),
       E = EFFECTS[T.effect],
       c = { ...P.c };
     const readingSurfaces = [
@@ -2157,12 +2166,10 @@
       c.surf2,
       ...(E.glass ? glassBackgrounds(c) : []),
     ];
-    if (opts.enforce !== false && E.glass) {
+    if (enforce && E.glass) {
       c.ink = contrast.ensure(c.ink, readingSurfaces, 4.5);
       c.ink2 = contrast.ensure(c.ink2, readingSurfaces, 4.5);
     }
-    const reduced =
-      opts.reduced != null ? opts.reduced : prefersReducedMotion();
     const motionOn = T.motion === "on" || (T.motion === "system" && !reduced);
     const grad = gradOf(P.metal);
     const ctafg = pickInk(E.cta ? P.metal[1] : c.pri, [c.onpri, c.ink, c.bg]);
@@ -2243,7 +2250,8 @@
     if (E.bg === "noise")
       bgimg = `radial-gradient(${dot} 1px, transparent 1.3px) 0 0/4px 4px, `;
 
-    const R = P.reader[opts.reader || "sepia"];
+    const R = P.reader[readerKey];
+    const priText = contrast.ensure(c.pri, readingSurfaces, 4.5);
     const vars = {
       "--bg": c.bg,
       "--surf": c.surf,
@@ -2266,11 +2274,7 @@
       "--metal": metal,
       "--metalText": E.cta
         ? gradOf(textStops)
-        : `linear-gradient(${contrast.ensure(
-            c.pri,
-            readingSurfaces,
-            4.5
-          )}, ${contrast.ensure(c.pri, readingSurfaces, 4.5)})`,
+        : `linear-gradient(${priText}, ${priText})`,
       "--ctafg": ctafg,
       "--ctash": E.glow ? `0 0 18px ${glowC}` : "none",
       "--wglow": E.glow ? `drop-shadow(0 0 6px ${rgba(c.pri, 0.6)})` : "none",
@@ -2346,7 +2350,7 @@
       "--focus": P.id === "contrast" ? "#00FFFF" : c.pri,
       "--hair": rgba(c.outv, 0.7),
       // Primary used as text (kind labels, links, counts) must clear 4.5:1 on every surface it sits on.
-      "--priText": contrast.ensure(c.pri, readingSurfaces, 4.5),
+      "--priText": priText,
       "--rpbg": R.bg,
       "--rpink": R.ink,
       "--rpmuted": mix(R.ink, R.bg, 0.35),
@@ -2364,7 +2368,7 @@
     for (const [k] of STATUS) vars["--st-" + k] = status[k];
     const frame = lcarsGeometry();
     for (const [k, v] of Object.entries(frame)) vars["--lc-" + k] = px(v);
-    return {
+    const out = {
       T,
       L,
       P,
@@ -2388,8 +2392,10 @@
       reduced,
       hair,
       clamped: !!P.clamp,
-      requested: { ...DEFAULT_THEME, ...(theme || {}) },
+      requested,
     };
+    resolveCache[cacheKey] = out;
+    return out;
   }
 
   // Contrast pairs that matter for a palette, used by the spec audit and tests.
