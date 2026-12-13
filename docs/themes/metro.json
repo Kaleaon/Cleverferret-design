@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-metro",
+    "name": "Windows Phone Metro",
+    "description": "CleverFerret Windows Phone Metro colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#00AEEF",
+    "onPrimary": "#00151F",
+    "primaryContainer": "#0078D7",
+    "onPrimaryContainer": "#000508",
+    "secondary": "#9DB2C4",
+    "onSecondary": "#000000",
+    "tertiary": "#4DC3F5",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#F0F8FF",
+    "surface": "#0F0F0F",
+    "onSurface": "#F0F8FF",
+    "surfaceVariant": "#1F1F1F",
+    "onSurfaceVariant": "#B8CAD6",
+    "outline": "#56636F",
+    "outlineVariant": "#56636F",
+    "error": "#CF6679",
+    "onError": "#000000",
+    "errorContainer": "#3E1F24",
+    "onErrorContainer": "#F0F8FF"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-ink",
+    "name": "Ink Terminal",
+    "description": "CleverFerret Ink Terminal colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#6CFF9A",
+    "onPrimary": "#03240F",
+    "primaryContainer": "#1F6640",
+    "onPrimaryContainer": "#D7FFE4",
+    "secondary": "#536373",
+    "onSecondary": "#D7F5E6",
+    "tertiary": "#8AD0B0",
+    "onTertiary": "#0A1112",
+    "background": "#0A1112",
+    "onBackground": "#D7F5E6",
+    "surface": "#101A1C",
+    "onSurface": "#D7F5E6",
+    "surfaceVariant": "#1B2A2D",
+    "onSurfaceVariant": "#A7C8BC",
+    "outline": "#516B62",
+    "outlineVariant": "#516B62",
+    "error": "#CF6679",
+    "onError": "#0A1112",
+    "errorContainer": "#452B31",
+    "onErrorContainer": "#D7F5E6"
+  }
+}

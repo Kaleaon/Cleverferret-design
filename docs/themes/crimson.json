@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-crimson",
+    "name": "Obsidian Crimson",
+    "description": "CleverFerret Obsidian Crimson colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#DC143C",
+    "onPrimary": "#F5F5F5",
+    "primaryContainer": "#B00F30",
+    "onPrimaryContainer": "#F7C2CD",
+    "secondary": "#A8505A",
+    "onSecondary": "#F5F5F5",
+    "tertiary": "#A8505A",
+    "onTertiary": "#F5F5F5",
+    "background": "#0A0A0A",
+    "onBackground": "#F5F5F5",
+    "surface": "#141414",
+    "onSurface": "#F5F5F5",
+    "surfaceVariant": "#2D2D2D",
+    "onSurfaceVariant": "#D0D0D0",
+    "outline": "#646464",
+    "outlineVariant": "#646464",
+    "error": "#FF6B6B",
+    "onError": "#0A0A0A",
+    "errorContainer": "#542727",
+    "onErrorContainer": "#F5F5F5"
+  }
+}

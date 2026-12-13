@@ -8,9 +8,13 @@ import { comparePNGBuffers } from "./png-compare.mjs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { createRequire } from "node:module";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const cwd = process.cwd();
+const require = createRequire(import.meta.url);
+const isCI = process.env.CI === "true" || process.env.CI === "1";
 
 // Terminal colors
 const colors = {
@@ -344,15 +348,22 @@ async function taskUnitTests() {
 async function taskCatalogCheck() {
   const scriptPath = path.join(cwd, "scripts/generate-theme-catalog.mjs");
   if (!fs.existsSync(scriptPath)) {
+    if (isCI) {
+      log(
+        "Required theme catalog generator script scripts/generate-theme-catalog.mjs is missing in CI.",
+        "error"
+      );
+      return false;
+    }
     log(
       "No theme catalog generator script found in this repository. Skipped.",
-      "info"
+      "warn"
     );
     return true;
   }
 
   log("Checking Theme Catalog Parity...", "header");
-  const res = spawnSync("node", [scriptPath, "--check"], {
+  const res = spawnSync(process.execPath, [scriptPath, "--check"], {
     cwd,
     stdio: "inherit",
   });
@@ -360,7 +371,10 @@ async function taskCatalogCheck() {
     log("Theme catalog parity verified.", "success");
     return true;
   } else {
-    log("Theme catalog is out of sync with SHARED_PRESET_REGISTRY.", "error");
+    log(
+      "Theme catalog is out of sync. Run 'node scripts/generate-theme-catalog.mjs' to regenerate.",
+      "error"
+    );
     return false;
   }
 }
@@ -372,8 +386,10 @@ async function taskSchemaValidation() {
   const targetDir =
     cwd === repoRoot || cwd.startsWith(repoRoot) ? cwd : repoRoot;
   const binPath = path.join(targetDir, "node_modules", ".bin", "ktheme-schema");
+  const themesDir = path.join(targetDir, "docs", "themes");
+  const schemaTargets = fs.existsSync(themesDir) ? [themesDir] : [];
   let cmd = "ktheme-schema";
-  let cmdArgs = ["sync", "--check"];
+  let cmdArgs = ["sync", "--check", "--min-processed", "1", ...schemaTargets];
   if (fs.existsSync(binPath)) {
     cmd = binPath;
   }
@@ -383,7 +399,7 @@ async function taskSchemaValidation() {
     shell: true,
   });
   if (res.status !== 0 && !fs.existsSync(binPath)) {
-    res = spawnSync("npx", ["ktheme-schema", "sync", "--check"], {
+    res = spawnSync("npx", ["ktheme-schema", ...cmdArgs], {
       cwd: targetDir,
       stdio: "inherit",
       shell: true,
@@ -398,27 +414,175 @@ async function taskSchemaValidation() {
   }
 }
 
+// Shared Playwright asset + font interception for deterministic offline rendering
+function loadLocalReactAssets() {
+  const assets = new Map();
+  try {
+    assets.set(
+      "https://unpkg.com/react@18.3.1/umd/react.production.min.js",
+      fs.readFileSync(
+        require
+          .resolve("react", { paths: [cwd] })
+          .replace(/index\.js$/, "umd/react.production.min.js")
+      )
+    );
+    assets.set(
+      "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js",
+      fs.readFileSync(
+        require
+          .resolve("react-dom", { paths: [cwd] })
+          .replace(/index\.js$/, "umd/react-dom.production.min.js")
+      )
+    );
+  } catch (_) {}
+  return assets;
+}
+
+function loadLocalFontCss() {
+  const fonts = [
+    ["Inter", "@fontsource-variable/inter", "inter-latin-wght-normal.woff2"],
+    [
+      "JetBrains Mono",
+      "@fontsource-variable/jetbrains-mono",
+      "jetbrains-mono-latin-wght-normal.woff2",
+    ],
+  ];
+  const rules = [];
+  for (const [family, pkg, file] of fonts) {
+    const fontPath = path.join(cwd, "node_modules", pkg, "files", file);
+    if (fs.existsSync(fontPath)) {
+      const bytes = fs.readFileSync(fontPath);
+      rules.push(
+        `@font-face{font-family:'${family}';font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${bytes.toString(
+          "base64"
+        )}) format('woff2')}`
+      );
+    }
+  }
+  return rules.join("\n");
+}
+
+async function setupDeterministicRoutes(page, reactAssets, fontCss) {
+  await page.route(
+    (url) =>
+      !url.href.includes("127.0.0.1") && !url.href.includes("localhost"),
+    (route) => {
+      const url = route.request().url();
+      if (reactAssets.has(url)) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/javascript",
+          headers: { "access-control-allow-origin": "*" },
+          body: reactAssets.get(url),
+        });
+      }
+      if (url.startsWith("https://fonts.googleapis.com/") && fontCss) {
+        return route.fulfill({
+          status: 200,
+          contentType: "text/css",
+          body: fontCss,
+        });
+      }
+      return route.fulfill({ status: 200, body: "" });
+    }
+  );
+}
+
+function loadContrastAllowlist() {
+  const allowlistPath = path.join(cwd, "tools/a11y-contrast-allowlist.json");
+  if (!fs.existsSync(allowlistPath)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(allowlistPath, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    log(`Failed to parse ${allowlistPath}: ${err.message}`, "error");
+    return [];
+  }
+}
+
+function isAllowlistedContrastIssue(issue, allowlist) {
+  return allowlist.some(
+    (entry) =>
+      entry.surface === issue.surface &&
+      entry.theme === issue.theme &&
+      entry.selector === issue.selector
+  );
+}
+
 // TASK 3: WCAG 2.1 AA Accessibility Audit
 async function taskA11yAudit() {
   log("Running WCAG 2.1 AA Accessibility Audit on Live DOM Nodes...", "header");
 
-  let server;
-  let targetUrl;
-
   const docsIndex = path.join(cwd, "docs/index.html");
+  const docsApp = path.join(cwd, "docs/app.dc.html");
+  const docsThemeSystem = path.join(cwd, "docs/theme-system.dc.html");
   const kthemeHtml = path.join(cwd, "Ktheme.html");
   const rootIndex = path.join(cwd, "index.html");
 
-  if (fs.existsSync(docsIndex)) {
-    server = await startServerHarness(cwd, customPort);
-    targetUrl = `${server.url}/docs/index.html`;
+  const targets = [];
+  if (fs.existsSync(docsIndex) || fs.existsSync(docsApp) || fs.existsSync(docsThemeSystem)) {
+    const requiredDocs = [
+      {
+        surface: "docs/index.html",
+        file: docsIndex,
+        themes: [{ id: "default", query: "" }],
+        waitSelector: "main",
+      },
+      {
+        surface: "docs/app.dc.html",
+        file: docsApp,
+        themes: [
+          { id: "dark-navy", query: "?layout=compose&palette=navy&effect=flat&motion=off" },
+          { id: "light-paper", query: "?layout=press&palette=paper&effect=flat&motion=off" },
+          { id: "high-contrast", query: "?layout=compose&palette=contrast&effect=flat&motion=off" },
+        ],
+        waitSelector: ".cf-screen",
+      },
+      {
+        surface: "docs/theme-system.dc.html",
+        file: docsThemeSystem,
+        themes: [
+          { id: "dark-navy", query: "?layout=compose&palette=navy&effect=flat&motion=off" },
+          { id: "light-paper", query: "?layout=press&palette=paper&effect=flat&motion=off" },
+          { id: "high-contrast", query: "?layout=compose&palette=contrast&effect=flat&motion=off" },
+        ],
+        waitSelector: "#layouts",
+      },
+    ];
+
+    for (const entry of requiredDocs) {
+      if (!fs.existsSync(entry.file)) {
+        if (isCI) {
+          log(`Required HTML surface missing in CI: ${entry.surface}`, "error");
+          return false;
+        }
+        log(`Skipping missing HTML surface: ${entry.surface}`, "warn");
+        continue;
+      }
+      targets.push(entry);
+    }
   } else if (fs.existsSync(kthemeHtml)) {
-    server = await startServerHarness(cwd, customPort);
-    targetUrl = `${server.url}/Ktheme.html`;
+    targets.push({
+      surface: "Ktheme.html",
+      file: kthemeHtml,
+      themes: [{ id: "default", query: "" }],
+      waitSelector: "body",
+    });
   } else if (fs.existsSync(rootIndex)) {
-    server = await startServerHarness(cwd, customPort);
-    targetUrl = `${server.url}/index.html`;
+    targets.push({
+      surface: "index.html",
+      file: rootIndex,
+      themes: [{ id: "default", query: "" }],
+      waitSelector: "body",
+    });
   } else {
+    if (isCI) {
+      log(
+        "No target HTML entry file found to run live DOM accessibility audit in CI.",
+        "error"
+      );
+      return false;
+    }
     log(
       "No target HTML entry file found to run live DOM accessibility audit.",
       "warn"
@@ -426,211 +590,415 @@ async function taskA11yAudit() {
     return true;
   }
 
+  let server;
   let browser;
   try {
+    server = await startServerHarness(cwd, customPort);
     browser = await getPlaywrightBrowser();
     if (!browser) {
-      log(
-        "Playwright browser is unavailable. Skipping live DOM accessibility audit.",
-        "warn"
-      );
+      const msg =
+        "Playwright browser is unavailable. Install Playwright & Chromium (npx playwright install chromium) to run live DOM accessibility audit.";
+      if (isCI) {
+        log(`${msg} Failing closed because CI=true.`, "error");
+        return false;
+      }
+      log(`${msg} Skipping locally.`, "warn");
       return true;
     }
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await page.route(
-      (url) =>
-        !url.href.includes("127.0.0.1") && !url.href.includes("localhost"),
-      (route) => route.fulfill({ status: 200, body: "" })
-    );
-    try {
-      await page.goto(targetUrl, {
-        waitUntil: "domcontentloaded",
-        timeout: 15000,
-      });
-    } catch (_) {
-      await page.goto(targetUrl, { waitUntil: "commit", timeout: 15000 });
-    }
-    await page.waitForTimeout(1000);
 
-    const auditResults = await page.evaluate(() => {
-      // Helper function for relative luminance
-      function getLuminance(r, g, b) {
-        const [rs, gs, bs] = [r, g, b].map((c) => {
-          c = c / 255;
-          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-        });
-        return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
-      }
+    const reactAssets = loadLocalReactAssets();
+    const fontCss = loadLocalFontCss();
+    const allowlist = loadContrastAllowlist();
 
-      function parseRgb(colorStr) {
-        const match = colorStr.match(
-          /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
-        );
-        if (!match) return null;
-        return {
-          r: parseInt(match[1], 10),
-          g: parseInt(match[2], 10),
-          b: parseInt(match[3], 10),
-          a: match[4] !== undefined ? parseFloat(match[4]) : 1,
-        };
-      }
+    const allAriaIssues = [];
+    const allContrastIssues = [];
+    let allowlistedCount = 0;
+    let totalAuditedNodes = 0;
 
-      function getContrastRatio(fgStr, bgStr) {
-        const fg = parseRgb(fgStr);
-        let bg = parseRgb(bgStr);
-        if (!fg) return null;
-        if (!bg || bg.a < 0.1) bg = { r: 15, g: 17, b: 23, a: 1 }; // default dark slate fallback if transparent
-
-        const l1 = getLuminance(fg.r, fg.g, fg.b);
-        const l2 = getLuminance(bg.r, bg.g, bg.b);
-        const lighter = Math.max(l1, l2);
-        const darker = Math.min(l1, l2);
-        return (lighter + 0.05) / (darker + 0.05);
-      }
-
-      const issues = [];
-      const interactiveSelector =
-        'button, [role="button"], a[href], input, select, textarea, [tabindex]';
-      const interactiveElements = Array.from(
-        document.querySelectorAll(interactiveSelector)
-      );
-
-      let auditedNodes = 0;
-
-      // 1. ARIA & Accessible Name Audit
-      for (const el of interactiveElements) {
-        if (el.offsetParent === null) continue; // Skip hidden elements
-        auditedNodes++;
-
-        const role = el.getAttribute("role") || el.tagName.toLowerCase();
-        const ariaLabel = el.getAttribute("aria-label");
-        const ariaLabelledby = el.getAttribute("aria-labelledby");
-        const textContent = (el.innerText || el.textContent || "").trim();
-        const title = el.getAttribute("title");
-        const alt = el.getAttribute("alt");
-
-        const placeholder = el.getAttribute("placeholder");
-        const accessibleName =
-          ariaLabel ||
-          ariaLabelledby ||
-          textContent ||
-          title ||
-          alt ||
-          placeholder;
-
-        if (!accessibleName) {
-          issues.push({
-            type: "aria-missing-name",
-            element: el.tagName.toLowerCase(),
-            snippet: el.outerHTML.slice(0, 80),
-            message: `Interactive element <${el.tagName.toLowerCase()}> lacks accessible name (aria-label, text content, title, or alt)`,
-          });
-        }
-
-        // Tabindex check
-        const tabIndex = el.getAttribute("tabindex");
-        if (tabIndex !== null && parseInt(tabIndex, 10) < -1) {
-          issues.push({
-            type: "aria-invalid-tabindex",
-            element: el.tagName.toLowerCase(),
-            message: `Element has invalid negative tabindex "${tabIndex}"`,
-          });
-        }
-      }
-
-      // 2. WCAG Contrast Audit
-      const textNodesSelector =
-        "p, span, h1, h2, h3, h4, h5, h6, button, a, label, div";
-      const textElements = Array.from(
-        document.querySelectorAll(textNodesSelector)
-      );
-
-      for (const el of textElements) {
-        if (el.offsetParent === null) continue;
-        const directText = Array.from(el.childNodes).some(
-          (n) => n.nodeType === 3 && n.textContent.trim().length > 0
-        );
-        if (!directText) continue;
-
-        auditedNodes++;
-        const style = window.getComputedStyle(el);
-        const fgColor = style.color;
-        const bgColor = style.backgroundColor;
-
-        const ratio = getContrastRatio(fgColor, bgColor);
-        if (ratio !== null) {
-          const fontSize = parseFloat(style.fontSize);
-          const isBold =
-            style.fontWeight === "bold" ||
-            parseInt(style.fontWeight, 10) >= 700;
-          const requiredRatio =
-            fontSize >= 18 || (fontSize >= 14 && isBold) ? 3.0 : 4.5;
-
-          if (ratio < requiredRatio && ratio > 1.05) {
-            // Exclude identical transparent / overlapping layers
-            issues.push({
-              type: "wcag-contrast",
-              element: el.tagName.toLowerCase(),
-              snippet: el.innerText.slice(0, 30),
-              ratio: parseFloat(ratio.toFixed(2)),
-              requiredRatio,
-              fgColor,
-              bgColor,
-              message: `Insufficient text contrast ratio (${ratio.toFixed(
-                2
-              )}:1 < required ${requiredRatio}:1) for "${el.innerText.slice(
-                0,
-                20
-              )}..."`,
-            });
-          }
-        }
-      }
-
-      return { auditedNodes, issues };
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+      reducedMotion: "reduce",
     });
 
-    log(
-      `Audited ${auditResults.auditedNodes} live DOM nodes across ${targetUrl}`,
-      "info"
-    );
+    for (const target of targets) {
+      for (const theme of target.themes) {
+        const page = await context.newPage();
+        await setupDeterministicRoutes(page, reactAssets, fontCss);
+        const targetUrl = `${server.url}/${target.surface}${theme.query}`;
 
-    const contrastIssues = auditResults.issues.filter(
-      (i) => i.type === "wcag-contrast"
-    );
-    const ariaIssues = auditResults.issues.filter(
-      (i) => i.type !== "wcag-contrast"
-    );
+        try {
+          await page.goto(targetUrl, {
+            waitUntil: "domcontentloaded",
+            timeout: 15000,
+          });
+        } catch (_) {
+          await page.goto(targetUrl, { waitUntil: "commit", timeout: 15000 });
+        }
 
-    if (ariaIssues.length > 0) {
-      log(`Found ${ariaIssues.length} ARIA compliance issues:`, "warn");
-      ariaIssues.forEach((i) =>
-        console.log(`  - ${i.message} (snippet: ${i.snippet || "n/a"})`)
+        if (target.waitSelector) {
+          try {
+            await page
+              .locator(target.waitSelector)
+              .first()
+              .waitFor({ timeout: 8000 });
+          } catch (_) {}
+        }
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(400);
+
+        const auditResults = await page.evaluate(() => {
+          function getLuminance(r, g, b) {
+            const [rs, gs, bs] = [r, g, b].map((c) => {
+              c = c / 255;
+              return c <= 0.03928
+                ? c / 12.92
+                : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+          }
+
+          function parseRgb(colorStr) {
+            if (!colorStr) return null;
+            const match = colorStr.match(
+              /rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/
+            );
+            if (!match) return null;
+            return {
+              r: parseFloat(match[1]),
+              g: parseFloat(match[2]),
+              b: parseFloat(match[3]),
+              a: match[4] !== undefined ? parseFloat(match[4]) : 1,
+            };
+          }
+
+          function compositeOver(fg, bg) {
+            const a = Math.max(0, Math.min(1, fg.a));
+            return {
+              r: fg.r * a + bg.r * (1 - a),
+              g: fg.g * a + bg.g * (1 - a),
+              b: fg.b * a + bg.b * (1 - a),
+              a: 1,
+            };
+          }
+
+          function formatRgb(c) {
+            return `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`;
+          }
+
+          function getElementSelector(el) {
+            if (el.id) return `#${el.id}`;
+            const parts = [];
+            let cur = el;
+            while (cur && cur.nodeType === 1 && parts.length < 5) {
+              let seg = cur.tagName.toLowerCase();
+              if (cur.id) {
+                parts.unshift(`#${cur.id}`);
+                break;
+              }
+              const cls = Array.from(cur.classList || [])
+                .slice(0, 2)
+                .join(".");
+              if (cls) seg += `.${cls}`;
+              parts.unshift(seg);
+              cur = cur.parentElement;
+            }
+            return parts.join(" > ");
+          }
+
+          function isElementVisible(el) {
+            const style = window.getComputedStyle(el);
+            if (
+              style.display === "none" ||
+              style.visibility === "hidden" ||
+              parseFloat(style.opacity) === 0
+            ) {
+              return false;
+            }
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }
+
+          function getEffectiveColors(el) {
+            const chain = [];
+            let cur = el;
+            while (cur && cur.nodeType === 1) {
+              const st = window.getComputedStyle(cur);
+              chain.push({
+                bg: parseRgb(st.backgroundColor),
+                bgImage: st.backgroundImage,
+                opacity: parseFloat(st.opacity),
+              });
+              cur = cur.parentElement;
+            }
+
+            // Walk from outermost ancestor down to el, alpha-compositing translucent layers
+            let effectiveBg = { r: 255, g: 255, b: 255, a: 1 };
+            let cumulativeOpacity = 1;
+            let hasOpaqueGradient = false;
+
+            for (let i = chain.length - 1; i >= 0; i--) {
+              const layer = chain[i];
+              const layerOpacity = Number.isFinite(layer.opacity)
+                ? Math.max(0, Math.min(1, layer.opacity))
+                : 1;
+              cumulativeOpacity *= layerOpacity;
+
+              if (
+                layer.bgImage &&
+                layer.bgImage !== "none" &&
+                (!layer.bg || layer.bg.a < 0.1)
+              ) {
+                hasOpaqueGradient = true;
+              }
+
+              if (layer.bg && layer.bg.a > 0) {
+                effectiveBg = compositeOver(
+                  {
+                    r: layer.bg.r,
+                    g: layer.bg.g,
+                    b: layer.bg.b,
+                    a: layer.bg.a * cumulativeOpacity,
+                  },
+                  effectiveBg
+                );
+                if (layer.bg.a >= 0.99 && cumulativeOpacity >= 0.99) {
+                  hasOpaqueGradient = false;
+                }
+              }
+            }
+
+            const elStyle = window.getComputedStyle(el);
+            const rawFg = parseRgb(elStyle.color);
+            if (!rawFg) return null;
+
+            const effectiveFg = compositeOver(
+              {
+                r: rawFg.r,
+                g: rawFg.g,
+                b: rawFg.b,
+                a: rawFg.a * cumulativeOpacity,
+              },
+              effectiveBg
+            );
+
+            return { effectiveFg, effectiveBg, hasOpaqueGradient };
+          }
+
+          function getContrastRatio(fg, bg) {
+            const l1 = getLuminance(fg.r, fg.g, fg.b);
+            const l2 = getLuminance(bg.r, bg.g, bg.b);
+            const lighter = Math.max(l1, l2);
+            const darker = Math.min(l1, l2);
+            return (lighter + 0.05) / (darker + 0.05);
+          }
+
+          const issues = [];
+          const interactiveSelector =
+            'button, [role="button"], a[href], input, select, textarea, [tabindex]';
+          const interactiveElements = Array.from(
+            document.querySelectorAll(interactiveSelector)
+          );
+
+          let auditedNodes = 0;
+
+          // 1. ARIA & Accessible Name Audit
+          for (const el of interactiveElements) {
+            if (!isElementVisible(el)) continue;
+            auditedNodes++;
+
+            const ariaLabel = el.getAttribute("aria-label");
+            const ariaLabelledby = el.getAttribute("aria-labelledby");
+            const textContent = (el.innerText || el.textContent || "").trim();
+            const title = el.getAttribute("title");
+            const alt = el.getAttribute("alt");
+            const placeholder = el.getAttribute("placeholder");
+            const associatedLabels = Array.from(el.labels || [])
+              .map((l) => (l.innerText || l.textContent || "").trim())
+              .filter(Boolean)
+              .join(" ");
+
+            const accessibleName =
+              ariaLabel ||
+              ariaLabelledby ||
+              associatedLabels ||
+              textContent ||
+              title ||
+              alt ||
+              placeholder;
+
+            if (!accessibleName) {
+              issues.push({
+                type: "aria-missing-name",
+                selector: getElementSelector(el),
+                element: el.tagName.toLowerCase(),
+                snippet: el.outerHTML.slice(0, 80),
+                message: `Interactive element <${el.tagName.toLowerCase()}> (${getElementSelector(el)}) lacks accessible name`,
+              });
+            }
+
+            const tabIndex = el.getAttribute("tabindex");
+            if (tabIndex !== null && parseInt(tabIndex, 10) < -1) {
+              issues.push({
+                type: "aria-invalid-tabindex",
+                selector: getElementSelector(el),
+                element: el.tagName.toLowerCase(),
+                message: `Element (${getElementSelector(el)}) has invalid negative tabindex "${tabIndex}"`,
+              });
+            }
+          }
+
+          // 2. WCAG Contrast Audit with ancestor alpha-compositing
+          const textNodesSelector =
+            "p, span, h1, h2, h3, h4, h5, h6, button, a, label, div, dt, dd, li, th, td, code, b, strong, em, small";
+          const textElements = Array.from(
+            document.querySelectorAll(textNodesSelector)
+          );
+
+          for (const el of textElements) {
+            if (!isElementVisible(el)) continue;
+            if (el.closest('[aria-hidden="true"]')) continue;
+            const directText = Array.from(el.childNodes).some(
+              (n) => n.nodeType === 3 && n.textContent.trim().length > 0
+            );
+            if (!directText) continue;
+
+            auditedNodes++;
+            const style = window.getComputedStyle(el);
+            const colors = getEffectiveColors(el);
+            if (!colors || colors.hasOpaqueGradient) continue;
+
+            const ratio = getContrastRatio(
+              colors.effectiveFg,
+              colors.effectiveBg
+            );
+            const fontSize = parseFloat(style.fontSize);
+            const isBold =
+              style.fontWeight === "bold" ||
+              parseInt(style.fontWeight, 10) >= 700;
+            // WCAG 2.1 AA: 3.0:1 for large text (>= 24px or >= 18.66px bold), 4.5:1 for normal text
+            const requiredRatio =
+              fontSize >= 24 || (fontSize >= 18.66 && isBold) ? 3.0 : 4.5;
+
+            if (ratio < requiredRatio) {
+              const snippet = (el.innerText || el.textContent || "")
+                .trim()
+                .replace(/\s+/g, " ")
+                .slice(0, 40);
+              const selector = getElementSelector(el);
+              issues.push({
+                type: "wcag-contrast",
+                selector,
+                element: el.tagName.toLowerCase(),
+                snippet,
+                ratio: parseFloat(ratio.toFixed(2)),
+                requiredRatio,
+                fgColor: formatRgb(colors.effectiveFg),
+                bgColor: formatRgb(colors.effectiveBg),
+                message: `Insufficient text contrast (${ratio.toFixed(
+                  2
+                )}:1 < ${requiredRatio}:1) on ${selector} [fg=${formatRgb(
+                  colors.effectiveFg
+                )}, bg=${formatRgb(colors.effectiveBg)}] "${snippet}"`,
+              });
+            }
+          }
+
+          return { auditedNodes, issues };
+        });
+
+        totalAuditedNodes += auditResults.auditedNodes;
+        log(
+          `Audited ${auditResults.auditedNodes} live DOM nodes on ${target.surface} [${theme.id}]`,
+          "info"
+        );
+
+        for (const issue of auditResults.issues) {
+          const enriched = {
+            ...issue,
+            surface: target.surface,
+            theme: theme.id,
+          };
+          if (issue.type === "wcag-contrast") {
+            if (isAllowlistedContrastIssue(enriched, allowlist)) {
+              allowlistedCount++;
+            } else {
+              allContrastIssues.push(enriched);
+            }
+          } else {
+            allAriaIssues.push(enriched);
+          }
+        }
+
+        await page.close();
+      }
+    }
+
+    await context.close();
+
+    if (allowlistedCount > 0) {
+      log(
+        `Ignored ${allowlistedCount} allowlisted legacy contrast exception(s) from tools/a11y-contrast-allowlist.json.`,
+        "info"
       );
     }
 
-    if (contrastIssues.length > 0) {
-      log(`Found ${contrastIssues.length} color contrast warnings:`, "warn");
-      contrastIssues
-        .slice(0, 5)
-        .forEach((i) => console.log(`  - ${i.message}`));
+    if (allAriaIssues.length > 0) {
+      log(`Found ${allAriaIssues.length} ARIA compliance error(s):`, "error");
+      allAriaIssues.slice(0, 20).forEach((i) =>
+        console.error(
+          `  - [${i.surface} | ${i.theme}] ${i.message} (snippet: ${i.snippet || "n/a"})`
+        )
+      );
     }
 
-    if (ariaIssues.length === 0) {
-      log("WCAG 2.1 AA ARIA and Keyboard compliance check passed!", "success");
-      return true;
-    } else {
-      log("WCAG 2.1 AA audit reported ARIA/accessibility errors.", "error");
-      return false;
+    if (allContrastIssues.length > 0) {
+      log(
+        `Found ${allContrastIssues.length} blocking live DOM contrast failure(s):`,
+        "error"
+      );
+      allContrastIssues.slice(0, 20).forEach((i) =>
+        console.error(`  - [${i.surface} | ${i.theme}] ${i.message}`)
+      );
     }
+
+    if (allAriaIssues.length === 0 && allContrastIssues.length === 0) {
+      log(
+        `WCAG 2.1 AA ARIA and live DOM contrast audit passed across ${totalAuditedNodes} nodes!`,
+        "success"
+      );
+      return true;
+    }
+
+    const diffDir = path.join(cwd, "docs/screenshots/diffs");
+    fs.mkdirSync(diffDir, { recursive: true });
+    const reportPath = path.join(diffDir, "a11y-report.json");
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify(
+        {
+          totalAuditedNodes,
+          allowlistedCount,
+          ariaIssues: allAriaIssues,
+          contrastIssues: allContrastIssues,
+        },
+        null,
+        2
+      ) + "\n"
+    );
+    log(`Saved accessibility failure report: ${reportPath}`, "warn");
+    log(
+      "WCAG 2.1 AA audit failed due to ARIA and/or live DOM contrast errors.",
+      "error"
+    );
+    return false;
   } catch (err) {
     if (
-      err.code === "ERR_MODULE_NOT_FOUND" ||
-      err.message?.includes("Cannot find package 'playwright'")
+      !isCI &&
+      (err.code === "ERR_MODULE_NOT_FOUND" ||
+        err.message?.includes("Cannot find package 'playwright'"))
     ) {
       log(
-        "Playwright package is not installed. Skipping live DOM accessibility audit.",
+        "Playwright package is not installed. Skipping live DOM accessibility audit locally.",
         "warn"
       );
       return true;
@@ -644,136 +1012,204 @@ async function taskA11yAudit() {
 }
 
 // TASK 4: Playwright Visual Snapshot Regression Suite
-async function useSnapshotFonts(page) {
-  const fonts = [
-    ["Inter", "@fontsource-variable/inter", "inter-latin-wght-normal.woff2"],
-    [
-      "JetBrains Mono",
-      "@fontsource-variable/jetbrains-mono",
-      "jetbrains-mono-latin-wght-normal.woff2",
-    ],
-  ];
-  const css = fonts
-    .map(([family, pkg, file]) => {
-      const bytes = fs.readFileSync(
-        path.join(cwd, "node_modules", pkg, "files", file)
-      );
-      return `@font-face{font-family:'${family}';font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${bytes.toString(
-        "base64"
-      )}) format('woff2')}`;
-    })
-    .join("\n");
-  await page.route("https://fonts.googleapis.com/**", (route) =>
-    route.fulfill({ contentType: "text/css", body: css })
-  );
-}
-
 async function taskVisualSuite() {
   log("Running Playwright Visual Snapshot Regression Testing...", "header");
 
-  let server;
-  let targetUrl;
-
   const docsIndex = path.join(cwd, "docs/index.html");
+  const docsApp = path.join(cwd, "docs/app.dc.html");
+  const docsThemeSystem = path.join(cwd, "docs/theme-system.dc.html");
   const kthemeHtml = path.join(cwd, "Ktheme.html");
   const rootIndex = path.join(cwd, "index.html");
 
-  if (fs.existsSync(docsIndex)) {
-    server = await startServerHarness(cwd, customPort);
-    targetUrl = `${server.url}/docs/index.html`;
+  const scenarios = [];
+  if (fs.existsSync(docsIndex) || fs.existsSync(docsApp) || fs.existsSync(docsThemeSystem)) {
+    const requiredScenarios = [
+      {
+        id: "index_default",
+        surface: "docs/index.html",
+        file: docsIndex,
+        query: "",
+        waitSelector: "main",
+      },
+      {
+        id: "app_compose_navy",
+        surface: "docs/app.dc.html",
+        file: docsApp,
+        query: "?layout=compose&palette=navy&effect=flat&motion=off",
+        waitSelector: ".cf-screen",
+      },
+      {
+        id: "app_press_paper",
+        surface: "docs/app.dc.html",
+        file: docsApp,
+        query: "?layout=press&palette=paper&effect=flat&motion=off",
+        waitSelector: ".cf-screen",
+      },
+      {
+        id: "app_sweep_lcars",
+        surface: "docs/app.dc.html",
+        file: docsApp,
+        query: "?layout=sweep&palette=lcars&effect=flat&motion=off",
+        waitSelector: ".cf-screen",
+      },
+      {
+        id: "theme_system_compose_navy",
+        surface: "docs/theme-system.dc.html",
+        file: docsThemeSystem,
+        query: "?layout=compose&palette=navy&effect=flat&motion=off",
+        waitSelector: "#layouts",
+      },
+      {
+        id: "theme_system_press_paper",
+        surface: "docs/theme-system.dc.html",
+        file: docsThemeSystem,
+        query: "?layout=press&palette=paper&effect=flat&motion=off",
+        waitSelector: "#layouts",
+      },
+    ];
+
+    for (const sc of requiredScenarios) {
+      if (!fs.existsSync(sc.file)) {
+        if (isCI) {
+          log(`Required HTML surface missing in CI: ${sc.surface}`, "error");
+          return false;
+        }
+        log(`Skipping missing visual surface: ${sc.surface}`, "warn");
+        continue;
+      }
+      scenarios.push(sc);
+    }
   } else if (fs.existsSync(kthemeHtml)) {
-    server = await startServerHarness(cwd, customPort);
-    targetUrl = `${server.url}/Ktheme.html`;
+    scenarios.push({
+      id: "ktheme_default",
+      surface: "Ktheme.html",
+      file: kthemeHtml,
+      query: "",
+      waitSelector: "body",
+    });
   } else if (fs.existsSync(rootIndex)) {
-    server = await startServerHarness(cwd, customPort);
-    targetUrl = `${server.url}/index.html`;
+    scenarios.push({
+      id: "root_default",
+      surface: "index.html",
+      file: rootIndex,
+      query: "",
+      waitSelector: "body",
+    });
   } else {
+    if (isCI) {
+      log("No target HTML file found for visual testing in CI.", "error");
+      return false;
+    }
     log("No target HTML file found for visual testing. Skipped.", "warn");
     return true;
   }
 
   const snapshotDir = path.join(cwd, "docs/screenshots/baseline");
-  fs.mkdirSync(snapshotDir, { recursive: true });
+  if (updateSnapshots) {
+    fs.mkdirSync(snapshotDir, { recursive: true });
+  }
 
   const viewports = [
     { name: "desktop", width: 1440, height: 900 },
     { name: "mobile", width: 375, height: 667 },
   ];
 
+  let server;
   let browser;
   let allMatched = true;
 
   try {
+    server = await startServerHarness(cwd, customPort);
     browser = await getPlaywrightBrowser();
     if (!browser) {
-      log(
-        "Playwright browser is unavailable. Skipping visual snapshot regression testing.",
-        "warn"
-      );
+      const msg =
+        "Playwright browser is unavailable. Install Playwright & Chromium (npx playwright install chromium) to run visual snapshot regression testing.";
+      if (isCI) {
+        log(`${msg} Failing closed because CI=true.`, "error");
+        return false;
+      }
+      log(`${msg} Skipping locally.`, "warn");
       return true;
     }
 
-    for (const vp of viewports) {
-      log(
-        `Capturing visual snapshots for viewport: ${vp.name} (${vp.width}x${vp.height})`,
-        "info"
-      );
-      const page = await browser.newPage({
-        viewport: { width: vp.width, height: vp.height },
-      });
-      if (fs.existsSync(docsIndex)) await useSnapshotFonts(page);
-      await page.goto(targetUrl, { waitUntil: "domcontentloaded" });
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(1000);
+    const reactAssets = loadLocalReactAssets();
+    const fontCss = loadLocalFontCss();
 
-      // Attempt interactive panel triggers if available
-      try {
-        const sweepBtn = page
-          .getByRole("button", { name: "Sweep Console", exact: true })
-          .first();
-        if (await sweepBtn.isVisible()) {
-          await sweepBtn.click();
-          await page.waitForTimeout(300);
+    for (const sc of scenarios) {
+      for (const vp of viewports) {
+        const snapshotName = `${vp.name}_${sc.id}.png`;
+        const baselineFile = path.join(snapshotDir, snapshotName);
+
+        log(
+          `Capturing visual snapshot: ${sc.id} [${vp.name} ${vp.width}x${vp.height}]`,
+          "info"
+        );
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          reducedMotion: "reduce",
+        });
+        const page = await context.newPage();
+        await setupDeterministicRoutes(page, reactAssets, fontCss);
+
+        const targetUrl = `${server.url}/${sc.surface}${sc.query}`;
+        await page.goto(targetUrl, {
+          waitUntil: "domcontentloaded",
+          timeout: 15000,
+        });
+        if (sc.waitSelector) {
+          try {
+            await page
+              .locator(sc.waitSelector)
+              .first()
+              .waitFor({ timeout: 8000 });
+          } catch (_) {}
         }
-        const lcarsBtn = page
-          .getByRole("button", { name: "LCARS Amber", exact: true })
-          .first();
-        if (await lcarsBtn.isVisible()) {
-          await lcarsBtn.click();
-          await page.waitForTimeout(300);
-        }
-      } catch (_) {}
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(400);
 
-      const currentBuf = await page.screenshot({ fullPage: false });
-      const baselineFile = path.join(snapshotDir, `${vp.name}_sweep_lcars.png`);
+        const currentBuf = await page.screenshot({ fullPage: false });
 
-      if (updateSnapshots || !fs.existsSync(baselineFile)) {
-        fs.writeFileSync(baselineFile, currentBuf);
-        log(`Saved baseline snapshot: ${baselineFile}`, "success");
-      } else {
-        const baselineBuf = fs.readFileSync(baselineFile);
-        const result = comparePNGBuffers(currentBuf, baselineBuf);
-
-        if (result.match) {
-          log(
-            `Visual match for ${vp.name} (${result.diffPercent}% diff)`,
-            "success"
-          );
-        } else {
+        if (updateSnapshots) {
+          fs.writeFileSync(baselineFile, currentBuf);
+          log(`Saved baseline snapshot: ${baselineFile}`, "success");
+        } else if (!fs.existsSync(baselineFile)) {
           allMatched = false;
           log(
-            `Visual regression detected for ${vp.name}! Diff: ${result.diffPercent}% (${result.diffPixels} diff pixels)`,
+            `Missing visual baseline image: ${path.relative(
+              cwd,
+              baselineFile
+            )}. Run 'node tools/ci-runner.mjs --visual --update-snapshots' to generate baselines.`,
             "error"
           );
           const diffDir = path.join(cwd, "docs/screenshots/diffs");
           fs.mkdirSync(diffDir, { recursive: true });
-          const diffFile = path.join(diffDir, `${vp.name}_diff.png`);
-          fs.writeFileSync(diffFile, currentBuf);
-          log(`Saved diff snapshot: ${diffFile}`, "warn");
-        }
-      }
+          const actualFile = path.join(diffDir, `${vp.name}_${sc.id}_actual.png`);
+          fs.writeFileSync(actualFile, currentBuf);
+        } else {
+          const baselineBuf = fs.readFileSync(baselineFile);
+          const result = comparePNGBuffers(currentBuf, baselineBuf);
 
-      await page.close();
+          if (result.match) {
+            log(
+              `Visual match for ${snapshotName} (${result.diffPercent}% diff)`,
+              "success"
+            );
+          } else {
+            allMatched = false;
+            log(
+              `Visual regression detected for ${snapshotName}! Diff: ${result.diffPercent}% (${result.diffPixels} diff pixels)`,
+              "error"
+            );
+            const diffDir = path.join(cwd, "docs/screenshots/diffs");
+            fs.mkdirSync(diffDir, { recursive: true });
+            const diffFile = path.join(diffDir, `${vp.name}_${sc.id}_diff.png`);
+            fs.writeFileSync(diffFile, currentBuf);
+            log(`Saved diff snapshot: ${diffFile}`, "warn");
+          }
+        }
+
+        await context.close();
+      }
     }
 
     if (allMatched) {
@@ -788,11 +1224,12 @@ async function taskVisualSuite() {
     }
   } catch (err) {
     if (
-      err.code === "ERR_MODULE_NOT_FOUND" ||
-      err.message?.includes("Cannot find package 'playwright'")
+      !isCI &&
+      (err.code === "ERR_MODULE_NOT_FOUND" ||
+        err.message?.includes("Cannot find package 'playwright'"))
     ) {
       log(
-        "Playwright package is not installed. Skipping visual snapshot regression testing.",
+        "Playwright package is not installed. Skipping visual snapshot regression testing locally.",
         "warn"
       );
       return true;

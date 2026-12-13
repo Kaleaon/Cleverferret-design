@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-material-design",
+    "name": "Material Design 3",
+    "description": "CleverFerret Material Design 3 colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#6750A4",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#EADDFF",
+    "onPrimaryContainer": "#21005D",
+    "secondary": "#625B71",
+    "onSecondary": "#FEF7FF",
+    "tertiary": "#7D5260",
+    "onTertiary": "#FEF7FF",
+    "background": "#FEF7FF",
+    "onBackground": "#1D1B20",
+    "surface": "#FEF7FF",
+    "onSurface": "#1D1B20",
+    "surfaceVariant": "#E7E0EC",
+    "onSurfaceVariant": "#49454F",
+    "outline": "#948E9A",
+    "outlineVariant": "#948E9A",
+    "error": "#B3261E",
+    "onError": "#FEF7FF",
+    "errorContainer": "#E8B8BC",
+    "onErrorContainer": "#1D1B20"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-aero",
+    "name": "Frutiger Aero",
+    "description": "CleverFerret Frutiger Aero colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#1895CF",
+    "onPrimary": "#000000",
+    "primaryContainer": "#A9E6FF",
+    "onPrimaryContainer": "#00314D",
+    "secondary": "#3F9D44",
+    "onSecondary": "#000000",
+    "tertiary": "#1D8BFF",
+    "onTertiary": "#000000",
+    "background": "#EAF7FF",
+    "onBackground": "#173A52",
+    "surface": "#F7FCFF",
+    "onSurface": "#173A52",
+    "surfaceVariant": "#DDF1FF",
+    "onSurfaceVariant": "#34566E",
+    "outline": "#7391A4",
+    "outlineVariant": "#7391A4",
+    "error": "#BA1A1A",
+    "onError": "#EAF7FF",
+    "errorContainer": "#DCB5BA",
+    "onErrorContainer": "#173A52"
+  }
+}

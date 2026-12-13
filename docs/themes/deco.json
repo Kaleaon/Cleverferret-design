@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-deco",
+    "name": "Art Deco",
+    "description": "CleverFerret Art Deco colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#D4AF37",
+    "onPrimary": "#1A1405",
+    "primaryContainer": "#8F7121",
+    "onPrimaryContainer": "#FFFEF9",
+    "secondary": "#F4E7CF",
+    "onSecondary": "#0B0A0A",
+    "tertiary": "#5E5E6A",
+    "onTertiary": "#F3E8D0",
+    "background": "#0B0A0A",
+    "onBackground": "#F3E8D0",
+    "surface": "#141314",
+    "onSurface": "#F3E8D0",
+    "surfaceVariant": "#232124",
+    "onSurfaceVariant": "#C9BDA2",
+    "outline": "#696150",
+    "outlineVariant": "#696150",
+    "error": "#FFB4AB",
+    "onError": "#0B0A0A",
+    "errorContainer": "#543D3A",
+    "onErrorContainer": "#F3E8D0"
+  }
+}

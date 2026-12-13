@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-metro-zune",
+    "name": "Metro Zune Orange",
+    "description": "CleverFerret Metro Zune Orange colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#F09609",
+    "onPrimary": "#000000",
+    "primaryContainer": "#9F6306",
+    "onPrimaryContainer": "#FFFFFF",
+    "secondary": "#CCCCCC",
+    "onSecondary": "#000000",
+    "tertiary": "#999999",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#FFFFFF",
+    "surface": "#000000",
+    "onSurface": "#FFFFFF",
+    "surfaceVariant": "#242424",
+    "onSurfaceVariant": "#CCCCCC",
+    "outline": "#5A5A5A",
+    "outlineVariant": "#5A5A5A",
+    "error": "#E81123",
+    "onError": "#000000",
+    "errorContainer": "#46050B",
+    "onErrorContainer": "#FFFFFF"
+  }
+}

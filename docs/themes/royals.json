@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-royals",
+    "name": "Royal Silver",
+    "description": "CleverFerret Royal Silver colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#C0C0C0",
+    "onPrimary": "#1A1535",
+    "primaryContainer": "#9A9A9A",
+    "onPrimaryContainer": "#323232",
+    "secondary": "#6C6192",
+    "onSecondary": "#F0EBFF",
+    "tertiary": "#A89BC9",
+    "onTertiary": "#1A1535",
+    "background": "#1A1535",
+    "onBackground": "#F0EBFF",
+    "surface": "#211A40",
+    "onSurface": "#F0EBFF",
+    "surfaceVariant": "#3D2F5C",
+    "onSurfaceVariant": "#C8BFE6",
+    "outline": "#74668D",
+    "outlineVariant": "#74668D",
+    "error": "#CF6679",
+    "onError": "#1A1535",
+    "errorContainer": "#502D49",
+    "onErrorContainer": "#F0EBFF"
+  }
+}

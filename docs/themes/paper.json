@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-paper",
+    "name": "Paper & Ink",
+    "description": "CleverFerret Paper & Ink colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#2C2C2C",
+    "onPrimary": "#FAF9F6",
+    "primaryContainer": "#454545",
+    "onPrimaryContainer": "#FAF9F6",
+    "secondary": "#595959",
+    "onSecondary": "#F0F0EB",
+    "tertiary": "#6B6B6B",
+    "onTertiary": "#F0F0EB",
+    "background": "#F0F0EB",
+    "onBackground": "#2C2C2C",
+    "surface": "#FAF9F6",
+    "onSurface": "#2C2C2C",
+    "surfaceVariant": "#EBEAE4",
+    "onSurfaceVariant": "#454545",
+    "outline": "#8A8A8A",
+    "outlineVariant": "#8A8A8A",
+    "error": "#BA1A1A",
+    "onError": "#F0F0EB",
+    "errorContainer": "#E0B0AC",
+    "onErrorContainer": "#2C2C2C"
+  }
+}

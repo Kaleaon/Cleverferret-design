@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-lcars-blue",
+    "name": "LCARS Okuda Blue",
+    "description": "CleverFerret LCARS Okuda Blue colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#5599FF",
+    "onPrimary": "#0C0814",
+    "primaryContainer": "#3164CA",
+    "onPrimaryContainer": "#F0E6FF",
+    "secondary": "#CC99FF",
+    "onSecondary": "#0C0814",
+    "tertiary": "#FF9900",
+    "onTertiary": "#0C0814",
+    "background": "#0C0814",
+    "onBackground": "#F0E6FF",
+    "surface": "#161024",
+    "onSurface": "#F0E6FF",
+    "surfaceVariant": "#281E3D",
+    "onSurfaceVariant": "#C5B5E6",
+    "outline": "#6A5D89",
+    "outlineVariant": "#6A5D89",
+    "error": "#FF4444",
+    "onError": "#0C0814",
+    "errorContainer": "#551A22",
+    "onErrorContainer": "#F0E6FF"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-navy",
+    "name": "Navy Gold",
+    "description": "CleverFerret Navy Gold colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#D4AF37",
+    "onPrimary": "#0A1630",
+    "primaryContainer": "#856D34",
+    "onPrimaryContainer": "#FFF8DC",
+    "secondary": "#4A90E2",
+    "onSecondary": "#0A1630",
+    "tertiary": "#9C8970",
+    "onTertiary": "#0A1630",
+    "background": "#0A1630",
+    "onBackground": "#E8E3D8",
+    "surface": "#1A2645",
+    "onSurface": "#E8E3D8",
+    "surfaceVariant": "#2A3655",
+    "onSurfaceVariant": "#C9C4B9",
+    "outline": "#6E7268",
+    "outlineVariant": "#6E7268",
+    "error": "#CF6679",
+    "onError": "#0A1630",
+    "errorContainer": "#452E46",
+    "onErrorContainer": "#E8E3D8"
+  }
+}

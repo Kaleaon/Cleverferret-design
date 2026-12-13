@@ -40,7 +40,7 @@ jobs:
           fi
 
       - name: Validate theme schemas
-        run: npx ktheme-schema sync --check
+        run: npx ktheme-schema sync --check --min-processed 1 docs/themes
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium

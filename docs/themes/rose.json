@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-rose",
+    "name": "Rose Gold",
+    "description": "CleverFerret Rose Gold colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#C1818B",
+    "onPrimary": "#3D1F2B",
+    "primaryContainer": "#7D4A52",
+    "onPrimaryContainer": "#F5D5D8",
+    "secondary": "#D4A5A5",
+    "onSecondary": "#3D1F2B",
+    "tertiary": "#C9A9A9",
+    "onTertiary": "#3D1F2B",
+    "background": "#3D1F2B",
+    "onBackground": "#F5E5E8",
+    "surface": "#4D2F3B",
+    "onSurface": "#F5E5E8",
+    "surfaceVariant": "#5D3F4B",
+    "onSurfaceVariant": "#E5D5D8",
+    "outline": "#907C80",
+    "outlineVariant": "#907C80",
+    "error": "#FFB4AB",
+    "onError": "#3D1F2B",
+    "errorContainer": "#774C51",
+    "onErrorContainer": "#F5E5E8"
+  }
+}

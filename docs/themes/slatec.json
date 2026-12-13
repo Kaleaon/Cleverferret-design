@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-slatec",
+    "name": "Slate Cyan",
+    "description": "CleverFerret Slate Cyan colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#00D9FF",
+    "onPrimary": "#1A1F24",
+    "primaryContainer": "#00A8CC",
+    "onPrimaryContainer": "#003741",
+    "secondary": "#636C76",
+    "onSecondary": "#E8F0F5",
+    "tertiary": "#6BA5B8",
+    "onTertiary": "#1A1F24",
+    "background": "#1A1F24",
+    "onBackground": "#E8F0F5",
+    "surface": "#232930",
+    "onSurface": "#E8F0F5",
+    "surfaceVariant": "#3D4854",
+    "onSurfaceVariant": "#B8CAD6",
+    "outline": "#687581",
+    "outlineVariant": "#687581",
+    "error": "#CF6679",
+    "onError": "#1A1F24",
+    "errorContainer": "#50343E",
+    "onErrorContainer": "#E8F0F5"
+  }
+}

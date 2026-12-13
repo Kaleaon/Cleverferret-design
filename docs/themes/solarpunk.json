@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-solarpunk",
+    "name": "Solarpunk Civic",
+    "description": "CleverFerret Solarpunk Civic colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#26A258",
+    "onPrimary": "#000000",
+    "primaryContainer": "#BFEFD0",
+    "onPrimaryContainer": "#0E3F20",
+    "secondary": "#3595D2",
+    "onSecondary": "#000000",
+    "tertiary": "#BD8211",
+    "onTertiary": "#000000",
+    "background": "#F2FBF4",
+    "onBackground": "#224231",
+    "surface": "#FBFFFC",
+    "onSurface": "#224231",
+    "surfaceVariant": "#E2F2E8",
+    "onSurfaceVariant": "#456355",
+    "outline": "#7A9786",
+    "outlineVariant": "#7A9786",
+    "error": "#BA1A1A",
+    "onError": "#F2FBF4",
+    "errorContainer": "#E1B8B3",
+    "onErrorContainer": "#224231"
+  }
+}

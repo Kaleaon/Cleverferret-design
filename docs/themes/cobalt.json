@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-cobalt",
+    "name": "Linkpoint Cobalt",
+    "description": "CleverFerret Linkpoint Cobalt colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#38BDF8",
+    "onPrimary": "#030712",
+    "primaryContainer": "#0369A1",
+    "onPrimaryContainer": "#E0F2FE",
+    "secondary": "#818CF8",
+    "onSecondary": "#030712",
+    "tertiary": "#F43F5E",
+    "onTertiary": "#030712",
+    "background": "#030712",
+    "onBackground": "#F9FAFB",
+    "surface": "#111827",
+    "onSurface": "#F9FAFB",
+    "surfaceVariant": "#1F2937",
+    "onSurfaceVariant": "#9CA3AF",
+    "outline": "#5B6573",
+    "outlineVariant": "#5B6573",
+    "error": "#EF4444",
+    "onError": "#030712",
+    "errorContainer": "#4A1921",
+    "onErrorContainer": "#F9FAFB"
+  }
+}

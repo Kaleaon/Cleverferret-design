@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-deep",
+    "name": "Deep Purple Platinum",
+    "description": "CleverFerret Deep Purple Platinum colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#E5E4E2",
+    "onPrimary": "#1A0F2E",
+    "primaryContainer": "#B8B7B5",
+    "onPrimaryContainer": "#4D473B",
+    "secondary": "#6F5B92",
+    "onSecondary": "#F0EBFF",
+    "tertiary": "#C8BFE0",
+    "onTertiary": "#1A0F2E",
+    "background": "#1A0F2E",
+    "onBackground": "#F0EBFF",
+    "surface": "#24153D",
+    "onSurface": "#F0EBFF",
+    "surfaceVariant": "#3D2A5C",
+    "onSurfaceVariant": "#D0C0E6",
+    "outline": "#716391",
+    "outlineVariant": "#716391",
+    "error": "#CF6679",
+    "onError": "#1A0F2E",
+    "errorContainer": "#502945",
+    "onErrorContainer": "#F0EBFF"
+  }
+}

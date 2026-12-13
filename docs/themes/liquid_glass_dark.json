@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-liquid-glass-dark",
+    "name": "Liquid Glass Dark",
+    "description": "CleverFerret Liquid Glass Dark colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#0091FF",
+    "onPrimary": "#000000",
+    "primaryContainer": "#002C4C",
+    "onPrimaryContainer": "#5CB8FF",
+    "secondary": "#6D7CFF",
+    "onSecondary": "#000000",
+    "tertiary": "#00D2E0",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#FFFFFF",
+    "surface": "#000000",
+    "onSurface": "#FFFFFF",
+    "surfaceVariant": "#1C1C1E",
+    "onSurfaceVariant": "#EBEBF5",
+    "outline": "#59595B",
+    "outlineVariant": "#59595B",
+    "error": "#FF4245",
+    "onError": "#000000",
+    "errorContainer": "#4D1415",
+    "onErrorContainer": "#FFFFFF"
+  }
+}

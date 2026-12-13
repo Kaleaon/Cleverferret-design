@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-contrast",
+    "name": "High Contrast",
+    "description": "CleverFerret High Contrast colour pack (Accessibility).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "accessibility"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#FFFF00",
+    "onPrimary": "#000000",
+    "primaryContainer": "#FFFF00",
+    "onPrimaryContainer": "#000000",
+    "secondary": "#00FFFF",
+    "onSecondary": "#000000",
+    "tertiary": "#FFFFFF",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#FFFFFF",
+    "surface": "#000000",
+    "onSurface": "#FFFFFF",
+    "surfaceVariant": "#1C1C1C",
+    "onSurfaceVariant": "#FFFFFF",
+    "outline": "#FFFF00",
+    "outlineVariant": "#FFFF00",
+    "error": "#FF6B6B",
+    "onError": "#000000",
+    "errorContainer": "#4D2020",
+    "onErrorContainer": "#FFFFFF"
+  }
+}

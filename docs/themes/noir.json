@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-noir",
+    "name": "Neo-Noir Neon",
+    "description": "CleverFerret Neo-Noir Neon colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#AA43FF",
+    "onPrimary": "#090A10",
+    "primaryContainer": "#4B1D73",
+    "onPrimaryContainer": "#E7CBFF",
+    "secondary": "#00D1FF",
+    "onSecondary": "#090A10",
+    "tertiary": "#FF3D9E",
+    "onTertiary": "#090A10",
+    "background": "#090A10",
+    "onBackground": "#E7EAF7",
+    "surface": "#111420",
+    "onSurface": "#E7EAF7",
+    "surfaceVariant": "#1C2130",
+    "onSurfaceVariant": "#B9C0D8",
+    "outline": "#5D6479",
+    "outlineVariant": "#5D6479",
+    "error": "#FF6B6B",
+    "onError": "#090A10",
+    "errorContainer": "#53272B",
+    "onErrorContainer": "#E7EAF7"
+  }
+}
