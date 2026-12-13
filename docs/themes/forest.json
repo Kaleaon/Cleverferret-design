@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-forest",
+    "name": "Forest Copper",
+    "description": "CleverFerret Forest Copper colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#B87333",
+    "onPrimary": "#0D1E0D",
+    "primaryContainer": "#935E29",
+    "onPrimaryContainer": "#F7EADF",
+    "secondary": "#4E724E",
+    "onSecondary": "#E8F5E8",
+    "tertiary": "#8FA886",
+    "onTertiary": "#0D1F0D",
+    "background": "#0D1F0D",
+    "onBackground": "#E8F5E8",
+    "surface": "#152915",
+    "onSurface": "#E8F5E8",
+    "surfaceVariant": "#2A4D2A",
+    "onSurfaceVariant": "#B8D9B8",
+    "outline": "#587558",
+    "outlineVariant": "#587558",
+    "error": "#CF6679",
+    "onError": "#0D1F0D",
+    "errorContainer": "#47342D",
+    "onErrorContainer": "#E8F5E8"
+  }
+}

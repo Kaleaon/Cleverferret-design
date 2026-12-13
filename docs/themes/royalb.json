@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-royalb",
+    "name": "Royal Bronze",
+    "description": "CleverFerret Royal Bronze colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#CD7F32",
+    "onPrimary": "#1A0A30",
+    "primaryContainer": "#A86428",
+    "onPrimaryContainer": "#FEFDFC",
+    "secondary": "#705893",
+    "onSecondary": "#F0E6FF",
+    "tertiary": "#9B7A5F",
+    "onTertiary": "#1A0A30",
+    "background": "#1A0A30",
+    "onBackground": "#F0E6FF",
+    "surface": "#220D40",
+    "onSurface": "#F0E6FF",
+    "surfaceVariant": "#3D1F5C",
+    "onSurfaceVariant": "#D0B3E6",
+    "outline": "#7A5C89",
+    "outlineVariant": "#7A5C89",
+    "error": "#CF6679",
+    "onError": "#1A0A30",
+    "errorContainer": "#502646",
+    "onErrorContainer": "#F0E6FF"
+  }
+}

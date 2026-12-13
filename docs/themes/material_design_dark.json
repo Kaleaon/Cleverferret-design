@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-material-design-dark",
+    "name": "Material Design 3 Dark",
+    "description": "CleverFerret Material Design 3 Dark colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#D0BCFF",
+    "onPrimary": "#381E72",
+    "primaryContainer": "#4F378B",
+    "onPrimaryContainer": "#EADDFF",
+    "secondary": "#CCC2DC",
+    "onSecondary": "#141218",
+    "tertiary": "#EFB8C8",
+    "onTertiary": "#141218",
+    "background": "#141218",
+    "onBackground": "#E6E0E9",
+    "surface": "#141218",
+    "onSurface": "#E6E0E9",
+    "surfaceVariant": "#49454F",
+    "onSurfaceVariant": "#CAC4D0",
+    "outline": "#64606A",
+    "outlineVariant": "#64606A",
+    "error": "#F2B8B5",
+    "onError": "#141218",
+    "errorContainer": "#574447",
+    "onErrorContainer": "#E6E0E9"
+  }
+}

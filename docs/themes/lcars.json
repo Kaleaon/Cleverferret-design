@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-lcars",
+    "name": "LCARS Amber",
+    "description": "CleverFerret LCARS Amber colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#FF9900",
+    "onPrimary": "#1B0E24",
+    "primaryContainer": "#CC7A2B",
+    "onPrimaryContainer": "#3D1F00",
+    "secondary": "#CC6699",
+    "onSecondary": "#000000",
+    "tertiary": "#CC99CC",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#F3E9FF",
+    "surface": "#1C132A",
+    "onSurface": "#F3E9FF",
+    "surfaceVariant": "#3D1F5C",
+    "onSurfaceVariant": "#D0B3E6",
+    "outline": "#775986",
+    "outlineVariant": "#775986",
+    "error": "#FF0000",
+    "onError": "#000000",
+    "errorContainer": "#4D0000",
+    "onErrorContainer": "#F3E9FF"
+  }
+}

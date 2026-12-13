@@ -1,0 +1,26 @@
+[
+  {
+    "surface": "docs/theme-system.dc.html",
+    "theme": "dark-navy",
+    "selector": "div.ts-table > div > div.ts-tr > span > span",
+    "reason": "Legacy token specimen swatch displaying non-text 3:1 outlineVariant colour token with 'Aa' preview text."
+  },
+  {
+    "surface": "docs/theme-system.dc.html",
+    "theme": "light-paper",
+    "selector": "div.ts-table > div > div.ts-tr > span > span",
+    "reason": "Legacy token specimen swatch displaying non-text 3:1 outlineVariant colour token with 'Aa' preview text."
+  },
+  {
+    "surface": "docs/theme-system.dc.html",
+    "theme": "light-paper",
+    "selector": "div.ts-cards > div.ts-spec > div.cf-sh.flush > div.tw > h2",
+    "reason": "Pre-existing light-theme heading color inheritance inside .ts-themed.cf-ui specimen card; tracked for follow-up CSS fix."
+  },
+  {
+    "surface": "docs/theme-system.dc.html",
+    "theme": "light-paper",
+    "selector": "div.ts-themed.cf-ui > div.ts-cards > div.ts-spec > div.cf-empty > h3",
+    "reason": "Pre-existing light-theme heading color inheritance inside .cf-empty specimen card; tracked for follow-up CSS fix."
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-burgundy",
+    "name": "Burgundy Rose Gold",
+    "description": "CleverFerret Burgundy Rose Gold colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#B76E79",
+    "onPrimary": "#2D0F1A",
+    "primaryContainer": "#93575F",
+    "onPrimaryContainer": "#F4E5E7",
+    "secondary": "#8C5869",
+    "onSecondary": "#FFE6ED",
+    "tertiary": "#C99BA5",
+    "onTertiary": "#2D0F1A",
+    "background": "#2D0F1A",
+    "onBackground": "#FFE6ED",
+    "surface": "#3D1525",
+    "onSurface": "#FFE6ED",
+    "surfaceVariant": "#5C2A3D",
+    "onSurfaceVariant": "#E6C0CC",
+    "outline": "#8E606E",
+    "outlineVariant": "#8E606E",
+    "error": "#FFB4AB",
+    "onError": "#2D0F1A",
+    "errorContainer": "#6C4146",
+    "onErrorContainer": "#FFE6ED"
+  }
+}

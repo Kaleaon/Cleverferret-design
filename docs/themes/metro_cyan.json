@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-metro-cyan",
+    "name": "Metro Cyan",
+    "description": "CleverFerret Metro Cyan colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#00AEEF",
+    "onPrimary": "#001A33",
+    "primaryContainer": "#0078D7",
+    "onPrimaryContainer": "#000508",
+    "secondary": "#2D89EF",
+    "onSecondary": "#000000",
+    "tertiary": "#00CC6A",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#F0F8FF",
+    "surface": "#0F0F0F",
+    "onSurface": "#F0F8FF",
+    "surfaceVariant": "#3D4854",
+    "onSurfaceVariant": "#B8CAD6",
+    "outline": "#616161",
+    "outlineVariant": "#616161",
+    "error": "#F13B4A",
+    "onError": "#000000",
+    "errorContainer": "#481216",
+    "onErrorContainer": "#F0F8FF"
+  }
+}

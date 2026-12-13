@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-stargate-atlantis",
+    "name": "Stargate Atlantis",
+    "description": "CleverFerret Stargate Atlantis colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#C4A062",
+    "onPrimary": "#0B1B2E",
+    "primaryContainer": "#8A6E3D",
+    "onPrimaryContainer": "#FFF9ED",
+    "secondary": "#6FCFE8",
+    "onSecondary": "#0B1B2E",
+    "tertiary": "#E8D7A3",
+    "onTertiary": "#0B1B2E",
+    "background": "#0B1B2E",
+    "onBackground": "#E8EFF7",
+    "surface": "#133355",
+    "onSurface": "#E8EFF7",
+    "surfaceVariant": "#1A4068",
+    "onSurfaceVariant": "#8FB0CC",
+    "outline": "#4F7EAA",
+    "outlineVariant": "#4F7EAA",
+    "error": "#C66866",
+    "onError": "#0B1B2E",
+    "errorContainer": "#43323F",
+    "onErrorContainer": "#E8EFF7"
+  }
+}

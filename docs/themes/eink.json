@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-eink",
+    "name": "E-Ink Monochrome",
+    "description": "CleverFerret E-Ink Monochrome colour pack (Accessibility).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "accessibility"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#000000",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#E0E0E0",
+    "onPrimaryContainer": "#000000",
+    "secondary": "#000000",
+    "onSecondary": "#FFFFFF",
+    "tertiary": "#4D4D4D",
+    "onTertiary": "#FFFFFF",
+    "background": "#FFFFFF",
+    "onBackground": "#000000",
+    "surface": "#FFFFFF",
+    "onSurface": "#000000",
+    "surfaceVariant": "#E0E0E0",
+    "onSurfaceVariant": "#2B2B2B",
+    "outline": "#000000",
+    "outlineVariant": "#000000",
+    "error": "#000000",
+    "onError": "#FFFFFF",
+    "errorContainer": "#B3B3B3",
+    "onErrorContainer": "#000000"
+  }
+}

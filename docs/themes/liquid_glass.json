@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-liquid-glass",
+    "name": "Liquid Glass",
+    "description": "CleverFerret Liquid Glass colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#1E6EF4",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#E4EEFE",
+    "onPrimaryContainer": "#092149",
+    "secondary": "#564ADE",
+    "onSecondary": "#FFFFFF",
+    "tertiary": "#008198",
+    "onTertiary": "#FFFFFF",
+    "background": "#FFFFFF",
+    "onBackground": "#000000",
+    "surface": "#FFFFFF",
+    "onSurface": "#000000",
+    "surfaceVariant": "#F2F2F7",
+    "onSurfaceVariant": "#3C3C43",
+    "outline": "#949499",
+    "outlineVariant": "#949499",
+    "error": "#E9152D",
+    "onError": "#FFFFFF",
+    "errorContainer": "#F8B9C0",
+    "onErrorContainer": "#000000"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-calm",
+    "name": "Calm Clinical",
+    "description": "CleverFerret Calm Clinical colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#38779E",
+    "onPrimary": "#F5FAFD",
+    "primaryContainer": "#C4DFF2",
+    "onPrimaryContainer": "#17374D",
+    "secondary": "#4B9D75",
+    "onSecondary": "#000000",
+    "tertiary": "#7292AC",
+    "onTertiary": "#000000",
+    "background": "#F5FAFD",
+    "onBackground": "#1F394B",
+    "surface": "#FFFFFF",
+    "onSurface": "#1F394B",
+    "surfaceVariant": "#E5EEF4",
+    "onSurfaceVariant": "#445F72",
+    "outline": "#7F929F",
+    "outlineVariant": "#7F929F",
+    "error": "#BA1A1A",
+    "onError": "#F5FAFD",
+    "errorContainer": "#E3B7B9",
+    "onErrorContainer": "#1F394B"
+  }
+}

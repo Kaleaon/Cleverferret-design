@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-nouveau",
+    "name": "Art Nouveau",
+    "description": "CleverFerret Art Nouveau colour pack (Daylight).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "light",
+      "daylight"
+    ]
+  },
+  "darkMode": false,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#7B5737",
+    "onPrimary": "#FFF7EE",
+    "primaryContainer": "#D9C2A9",
+    "onPrimaryContainer": "#352214",
+    "secondary": "#71915D",
+    "onSecondary": "#000000",
+    "tertiary": "#C3764B",
+    "onTertiary": "#000000",
+    "background": "#F6F0E6",
+    "onBackground": "#2C2218",
+    "surface": "#FFF8EE",
+    "onSurface": "#2C2218",
+    "surfaceVariant": "#E7D8C7",
+    "onSurfaceVariant": "#584638",
+    "outline": "#9B8875",
+    "outlineVariant": "#9B8875",
+    "error": "#BA1A1A",
+    "onError": "#F6F0E6",
+    "errorContainer": "#E4B0A9",
+    "onErrorContainer": "#2C2218"
+  }
+}

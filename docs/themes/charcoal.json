@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-charcoal",
+    "name": "Charcoal Champagne",
+    "description": "CleverFerret Charcoal Champagne colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#F7E7CE",
+    "onPrimary": "#1F1F1F",
+    "primaryContainer": "#C5B8A5",
+    "onPrimaryContainer": "#6A4000",
+    "secondary": "#6B6B6B",
+    "onSecondary": "#F5F5F5",
+    "tertiary": "#D4C4A8",
+    "onTertiary": "#1F1F1F",
+    "background": "#1F1F1F",
+    "onBackground": "#F5F5F5",
+    "surface": "#2A2A2A",
+    "onSurface": "#F5F5F5",
+    "surfaceVariant": "#3D3D3D",
+    "onSurfaceVariant": "#D0D0D0",
+    "outline": "#747474",
+    "outlineVariant": "#747474",
+    "error": "#CF6679",
+    "onError": "#1F1F1F",
+    "errorContainer": "#54343A",
+    "onErrorContainer": "#F5F5F5"
+  }
+}

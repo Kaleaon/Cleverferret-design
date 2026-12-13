@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-emerald",
+    "name": "Emerald Silver",
+    "description": "CleverFerret Emerald Silver colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#C0C0C0",
+    "onPrimary": "#0D3B2E",
+    "primaryContainer": "#505050",
+    "onPrimaryContainer": "#F5F5F5",
+    "secondary": "#50C878",
+    "onSecondary": "#0D3B2E",
+    "tertiary": "#8BA888",
+    "onTertiary": "#0D3B2E",
+    "background": "#0D3B2E",
+    "onBackground": "#E8F5E8",
+    "surface": "#1A5544",
+    "onSurface": "#E8F5E8",
+    "surfaceVariant": "#2A6554",
+    "onSurfaceVariant": "#C9E4D9",
+    "outline": "#8C9C92",
+    "outlineVariant": "#8C9C92",
+    "error": "#D98494",
+    "onError": "#0D3B2E",
+    "errorContainer": "#4A514D",
+    "onErrorContainer": "#E8F5E8"
+  }
+}

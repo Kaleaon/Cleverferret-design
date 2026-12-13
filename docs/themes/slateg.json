@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-slateg",
+    "name": "Slate Gunmetal",
+    "description": "CleverFerret Slate Gunmetal colour pack (Metal & Jewel).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "metal-jewel"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#8F9CA8",
+    "onPrimary": "#1A2029",
+    "primaryContainer": "#6F7D87",
+    "onPrimaryContainer": "#0C0E11",
+    "secondary": "#616D79",
+    "onSecondary": "#FFFFFF",
+    "tertiary": "#9DAAB6",
+    "onTertiary": "#1A2029",
+    "background": "#1A2029",
+    "onBackground": "#E6ECF2",
+    "surface": "#232C38",
+    "onSurface": "#E6ECF2",
+    "surfaceVariant": "#3D4854",
+    "onSurfaceVariant": "#B8C5D6",
+    "outline": "#6B7884",
+    "outlineVariant": "#6B7884",
+    "error": "#CF677A",
+    "onError": "#1A2029",
+    "errorContainer": "#503541",
+    "onErrorContainer": "#E6ECF2"
+  }
+}

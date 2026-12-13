@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-lcars-tng",
+    "name": "LCARS — TNG",
+    "description": "CleverFerret LCARS — TNG colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#FF9900",
+    "onPrimary": "#000000",
+    "primaryContainer": "#FFCC99",
+    "onPrimaryContainer": "#000000",
+    "secondary": "#CC99CC",
+    "onSecondary": "#000000",
+    "tertiary": "#CC6699",
+    "onTertiary": "#000000",
+    "background": "#000000",
+    "onBackground": "#FFCC99",
+    "surface": "#000000",
+    "onSurface": "#FFCC99",
+    "surfaceVariant": "#1F1F3D",
+    "onSurfaceVariant": "#FFCC99",
+    "outline": "#CC99CC",
+    "outlineVariant": "#CC99CC",
+    "error": "#FF0000",
+    "onError": "#000000",
+    "errorContainer": "#4D0000",
+    "onErrorContainer": "#FFCC99"
+  }
+}

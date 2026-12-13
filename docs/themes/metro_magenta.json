@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-metro-magenta",
+    "name": "Metro Magenta",
+    "description": "CleverFerret Metro Magenta colour pack (Terminal & Neon).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "terminal-neon"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#E0115F",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#A00040",
+    "onPrimaryContainer": "#FFFFFF",
+    "secondary": "#D80073",
+    "onSecondary": "#FFFFFF",
+    "tertiary": "#E0115F",
+    "onTertiary": "#FFFFFF",
+    "background": "#000000",
+    "onBackground": "#FFFFFF",
+    "surface": "#141414",
+    "onSurface": "#FFFFFF",
+    "surfaceVariant": "#282828",
+    "onSurfaceVariant": "#B3B3B3",
+    "outline": "#646464",
+    "outlineVariant": "#646464",
+    "error": "#FF3366",
+    "onError": "#000000",
+    "errorContainer": "#4D0F1F",
+    "onErrorContainer": "#FFFFFF"
+  }
+}

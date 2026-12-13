@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "cf-stargate-sg1",
+    "name": "Stargate SG-1",
+    "description": "CleverFerret Stargate SG-1 colour pack (Console & Amber).",
+    "author": "CleverFerret Design System",
+    "version": "2.0.0",
+    "tags": [
+      "dark",
+      "console-amber"
+    ]
+  },
+  "darkMode": true,
+  "adaptation": {},
+  "colorScheme": {
+    "primary": "#FFC15A",
+    "onPrimary": "#1A0E04",
+    "primaryContainer": "#B07820",
+    "onPrimaryContainer": "#251800",
+    "secondary": "#4FE0FF",
+    "onSecondary": "#04141C",
+    "tertiary": "#B85AFF",
+    "onTertiary": "#04141C",
+    "background": "#04141C",
+    "onBackground": "#E8F4FF",
+    "surface": "#0E2C3E",
+    "onSurface": "#E8F4FF",
+    "surfaceVariant": "#143A52",
+    "onSurfaceVariant": "#94B5C9",
+    "outline": "#50798F",
+    "outlineVariant": "#50798F",
+    "error": "#FF6B6B",
+    "onError": "#04141C",
+    "errorContainer": "#4F2E34",
+    "onErrorContainer": "#E8F4FF"
+  }
+}
