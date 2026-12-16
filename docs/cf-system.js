@@ -2700,7 +2700,5 @@
   };
 
   root.CF = CF;
-  // Kept for pages that still read the old global name.
-  root.WCAGContrastEngine = contrast;
   if (typeof module !== "undefined" && module.exports) module.exports = CF;
 })(typeof window !== "undefined" ? window : globalThis);

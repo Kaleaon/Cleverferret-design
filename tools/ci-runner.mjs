@@ -255,24 +255,31 @@ async function getPlaywrightBrowser() {
     ],
   };
 
-  if (process.env.CHROMIUM_PATH)
-    launchOpts.executablePath = process.env.CHROMIUM_PATH;
+  if (process.env.CHROMIUM_PATH) {
+    return await playwright.chromium.launch({
+      ...launchOpts,
+      executablePath: process.env.CHROMIUM_PATH,
+    });
+  }
   try {
-    return await playwright.chromium.launch(launchOpts);
+    return await playwright.chromium.launch({
+      ...launchOpts,
+      channel: "chromium",
+    });
   } catch (error) {
     if (
-      process.env.CHROMIUM_PATH ||
       !fallbackPath ||
-      !error.message.includes("Executable doesn")
-    )
+      (!error.message.includes("Executable doesn") &&
+        !error.message.includes("Unsupported"))
+    ) {
       throw error;
+    }
     try {
       return await playwright.chromium.launch({
         ...launchOpts,
         executablePath: fallbackPath,
       });
     } catch (err) {
-      delete launchOpts.executablePath;
       return await playwright.chromium.launch(launchOpts);
     }
   }
@@ -488,6 +495,91 @@ async function setupDeterministicRoutes(page, reactAssets, fontCss) {
   );
 }
 
+async function waitForEmbeddedFrames(page, queryStr) {
+  const params = new URLSearchParams((queryStr || "").replace(/^\?/, ""));
+  const expectedLayout = params.get("layout");
+  const expectedPalette = params.get("palette");
+  const expectedEffect = params.get("effect");
+
+  try {
+    await page.waitForFunction(
+      ({ expectedLayout, expectedPalette, expectedEffect }) => {
+        const frames = Array.from(
+          document.querySelectorAll("iframe[data-cf-embed]")
+        );
+        if (frames.length === 0) return true;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const visible = frames.filter((f) => {
+          const r = f.getBoundingClientRect();
+          return (
+            r.width > 0 &&
+            r.height > 0 &&
+            r.right > 0 &&
+            r.left < vw &&
+            r.bottom > 0 &&
+            r.top < vh
+          );
+        });
+        if (visible.length === 0) return true;
+        return visible.every((f) => {
+          try {
+            const w = f.contentWindow;
+            const d = f.contentDocument;
+            if (!w || !d || d.readyState !== "complete") return false;
+            if (!d.querySelector(".cf-screen")) return false;
+            const app = w.__app;
+            if (!app || !app.state || !app.state.theme) return false;
+            if (expectedLayout && app.state.theme.layout !== expectedLayout) {
+              return false;
+            }
+            if (
+              expectedPalette &&
+              app.state.theme.palette !== expectedPalette
+            ) {
+              return false;
+            }
+            if (expectedEffect && app.state.theme.effect !== expectedEffect) {
+              return false;
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        });
+      },
+      { expectedLayout, expectedPalette, expectedEffect },
+      { timeout: 10000 }
+    );
+    await page.evaluate(async () => {
+      const frames = Array.from(
+        document.querySelectorAll("iframe[data-cf-embed]")
+      );
+      await Promise.all(
+        frames.map(async (f) => {
+          try {
+            if (f.contentDocument?.fonts?.ready) {
+              await f.contentDocument.fonts.ready;
+            }
+            if (f.contentWindow?.requestAnimationFrame) {
+              await new Promise((resolve) =>
+                f.contentWindow.requestAnimationFrame(() =>
+                  f.contentWindow.requestAnimationFrame(resolve)
+                )
+              );
+            }
+          } catch (_) {}
+        })
+      );
+    });
+  } catch (err) {
+    log(
+      `Timed out waiting for embedded iframes to finish theme sync: ${err.message}`,
+      "warn"
+    );
+  }
+}
+
 function loadContrastAllowlist() {
   const allowlistPath = path.join(cwd, "tools/a11y-contrast-allowlist.json");
   if (!fs.existsSync(allowlistPath)) return [];
@@ -665,6 +757,7 @@ async function taskA11yAudit() {
               .waitFor({ timeout: 8000 });
           } catch (_) {}
         }
+        await waitForEmbeddedFrames(page, theme.query);
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
 
@@ -1202,6 +1295,7 @@ async function taskVisualSuite() {
               .waitFor({ timeout: 8000 });
           } catch (_) {}
         }
+        await waitForEmbeddedFrames(page, sc.query);
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
 

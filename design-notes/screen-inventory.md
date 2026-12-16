@@ -23,43 +23,43 @@ disagree, `CF.SCREENS` wins.
 
 ## Browse
 
-| ID | Screen | Tab | App source (per `CF.SCREENS`) |
-| --- | --- | --- | --- |
-| `home` | Home | yes | `ui/modern/home/ModernHomeScreen.kt` · `components/Scaffolding.kt` · `SharedComponents.kt` (MiniPlayer) |
-| `library` | Library | yes | `ui/modern/library/ModernLibraryScreen.kt` · `domain/Models.kt` |
-| `discover` | Discover | yes | `ui/modern/discover/ModernDiscoverScreen.kt` |
-| `downloads` | Downloads | yes | New screen · status tokens from `CFTokens.kt` (`CFStatusColors`) |
-| `settings` | Settings | yes | `ui/modern/settings/ModernSettingsScreen.kt` |
-| `search` | Search | — | `ui/modern/search/ModernSearchScreen.kt` |
-| `detail` | Item detail | — | `ui/modern/detail/ModernDetailScreen.kt` |
+| ID          | Screen      | Tab | App source (per `CF.SCREENS`)                                                                           |
+| ----------- | ----------- | --- | ------------------------------------------------------------------------------------------------------- |
+| `home`      | Home        | yes | `ui/modern/home/ModernHomeScreen.kt` · `components/Scaffolding.kt` · `SharedComponents.kt` (MiniPlayer) |
+| `library`   | Library     | yes | `ui/modern/library/ModernLibraryScreen.kt` · `domain/Models.kt`                                         |
+| `discover`  | Discover    | yes | `ui/modern/discover/ModernDiscoverScreen.kt`                                                            |
+| `downloads` | Downloads   | yes | New screen · status tokens from `CFTokens.kt` (`CFStatusColors`)                                        |
+| `settings`  | Settings    | yes | `ui/modern/settings/ModernSettingsScreen.kt`                                                            |
+| `search`    | Search      | —   | `ui/modern/search/ModernSearchScreen.kt`                                                                |
+| `detail`    | Item detail | —   | `ui/modern/detail/ModernDetailScreen.kt`                                                                |
 
 ## Library management
 
-| ID | Screen | App source (per `CF.SCREENS`) |
-| --- | --- | --- |
-| `inbox` | Import inbox | `ui/modern/imports/ModernImportScreen.kt` · `services/pipeline/*` (cataloguing pipeline) · `organization/DuplicateDetectionService.kt` |
-| `match` | Fix match | `ui/modern/metadata/ModernMetadataEditorScreen.kt` · `services/metadata/sources/*` · `TVMazeService.kt` |
-| `repair` | File repair | `services/epub/EpubValidationService.kt` · `EpubSplitService.kt` · `EpubMergeService.kt` (new UI) |
-| `organize` | Sort rules | `ui/modern/storage/ModernStorageBrowserScreen.kt` · `services/StorageImportPlanBuilder.kt` (new naming templates) |
-| `plugins` | Calibre plugins | `Kaleaon/calibre_plugins` (cores run under Chaquopy with a calibre shim) · `design-notes/calibre-plugins.md` |
-| `tags` | Tag explorer | `ui/modern/tags/ModernTagExplorerScreen.kt` · `services/tagging/UniversalTagManager.kt` · `TagType` |
+| ID         | Screen          | App source (per `CF.SCREENS`)                                                                                                          |
+| ---------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `inbox`    | Import inbox    | `ui/modern/imports/ModernImportScreen.kt` · `services/pipeline/*` (cataloguing pipeline) · `organization/DuplicateDetectionService.kt` |
+| `match`    | Fix match       | `ui/modern/metadata/ModernMetadataEditorScreen.kt` · `services/metadata/sources/*` · `TVMazeService.kt`                                |
+| `repair`   | File repair     | `services/epub/EpubValidationService.kt` · `EpubSplitService.kt` · `EpubMergeService.kt` (new UI)                                      |
+| `organize` | Sort rules      | `ui/modern/storage/ModernStorageBrowserScreen.kt` · `services/StorageImportPlanBuilder.kt` (new naming templates)                      |
+| `plugins`  | Calibre plugins | `Kaleaon/calibre_plugins` (cores run under Chaquopy with a calibre shim) · `design-notes/calibre-plugins.md`                           |
+| `tags`     | Tag explorer    | `ui/modern/tags/ModernTagExplorerScreen.kt` · `services/tagging/UniversalTagManager.kt` · `TagType`                                    |
 
 ## Play & read
 
-| ID | Screen | App source (per `CF.SCREENS`) |
-| --- | --- | --- |
-| `player` | Audio player | `ui/modern/player/ModernAudioPlayerScreen.kt` |
-| `queue` | Queue | `ui/modern/player/ModernQueueScreen.kt` |
-| `reader` | Reader | `ui/modern/reader/ModernReaderScreen.kt` · app `docs/THEMING.md` (Day / Sepia / Night) |
-| `video` | Video player | `ui/modern/player/ModernVideoPlayerScreen.kt` |
-| `stats` | Reading stats | `ui/modern/stats/ModernReadingStatsScreen.kt` |
+| ID       | Screen        | App source (per `CF.SCREENS`)                                                          |
+| -------- | ------------- | -------------------------------------------------------------------------------------- |
+| `player` | Audio player  | `ui/modern/player/ModernAudioPlayerScreen.kt`                                          |
+| `queue`  | Queue         | `ui/modern/player/ModernQueueScreen.kt`                                                |
+| `reader` | Reader        | `ui/modern/reader/ModernReaderScreen.kt` · app `docs/THEMING.md` (Day / Sepia / Night) |
+| `video`  | Video player  | `ui/modern/player/ModernVideoPlayerScreen.kt`                                          |
+| `stats`  | Reading stats | `ui/modern/stats/ModernReadingStatsScreen.kt`                                          |
 
 ## Personalise
 
-| ID | Screen | App source (per `CF.SCREENS`) |
-| --- | --- | --- |
-| `themes` | Theme Studio | `ui/modern/theme/ModernThemePickerScreen.kt` (extended to layout / colour / effect tabs) |
-| `onboarding` | Onboarding | `ui/modern/onboarding/ModernOnboardingScreen.kt` |
+| ID           | Screen       | App source (per `CF.SCREENS`)                                                            |
+| ------------ | ------------ | ---------------------------------------------------------------------------------------- |
+| `themes`     | Theme Studio | `ui/modern/theme/ModernThemePickerScreen.kt` (extended to layout / colour / effect tabs) |
+| `onboarding` | Onboarding   | `ui/modern/onboarding/ModernOnboardingScreen.kt`                                         |
 
 ## Media kinds the IA has to hold
 
