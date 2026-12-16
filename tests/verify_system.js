@@ -222,6 +222,87 @@ check(
   "index.html: does not load cf-system.js"
 );
 
+// Reduced motion CSS rules and live matchMedia subscription
+const uiCss = docs("cf-ui.css");
+check(
+  /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/.test(uiCss),
+  "cf-ui.css: missing @media (prefers-reduced-motion: reduce) block"
+);
+for (const kf of ["cfShimmer", "cfPulse", "cfIn", "cfSkel", "cfEq"]) {
+  check(
+    uiCss.includes(kf),
+    `cf-ui.css: missing reduced-motion coverage for ${kf}`
+  );
+}
+check(
+  typeof CF.onReducedMotionChange === "function",
+  "cf-system.js: missing CF.onReducedMotionChange helper"
+);
+for (const f of ["app.dc.html", "theme-system.dc.html"]) {
+  const html = docs(f);
+  check(
+    html.includes("CF.onReducedMotionChange"),
+    `${f}: does not subscribe to CF.onReducedMotionChange`
+  );
+  check(
+    html.includes("cf-anim-off"),
+    `${f}: does not toggle cf-anim-off`
+  );
+}
+{
+  const vm = require("vm");
+  let matches = false;
+  const listeners = new Set();
+  const mql = {
+    get matches() {
+      return matches;
+    },
+    addEventListener(type, fn) {
+      if (type === "change") listeners.add(fn);
+    },
+    removeEventListener(type, fn) {
+      if (type === "change") listeners.delete(fn);
+    },
+  };
+  const sandbox = {
+    window: {
+      matchMedia: () => mql,
+    },
+    module: { exports: {} },
+  };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(docs("cf-system.js"), sandbox);
+  const isolatedCF = sandbox.window.CF;
+  const events = [];
+  const unsub = isolatedCF.onReducedMotionChange((val) => events.push(val));
+
+  const before = isolatedCF.resolve({ motion: "system" });
+  check(
+    before.motionOn === true,
+    "cf-system.js: motionOn should be true when OS reduced motion is false"
+  );
+
+  matches = true;
+  listeners.forEach((fn) => fn({ matches: true }));
+  const after = isolatedCF.resolve({ motion: "system" });
+  check(
+    events.length === 1 && events[0] === true,
+    "cf-system.js: onReducedMotionChange did not fire on matchMedia change"
+  );
+  check(
+    after.motionOn === false,
+    "cf-system.js: motionOn should flip to false when OS reduced motion becomes true"
+  );
+
+  unsub();
+  matches = false;
+  listeners.forEach((fn) => fn({ matches: false }));
+  check(
+    events.length === 1,
+    "cf-system.js: unsubscribed listener should not receive further events"
+  );
+}
+
 console.log(`System checks: ${checks} · failures: ${failures}`);
 if (failures) process.exit(1);
 console.log("SUCCESS: design system data and pages are consistent.");
