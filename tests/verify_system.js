@@ -83,6 +83,54 @@ for (const [id, e] of Object.entries(CF.EFFECTS))
     `effect ${id}: needs 6 slots`
   );
 
+// Elevation and z-index foundations
+const ELEVATION_KEYS = [
+  "elevation-0",
+  "elevation-1",
+  "elevation-2",
+  "elevation-3",
+  "elevation-4",
+  "elevation-5",
+];
+const Z_INDEX_KEYS = [
+  "base",
+  "card",
+  "window",
+  "dock",
+  "taskbar",
+  "header",
+  "dropdown",
+  "overlay",
+  "toast",
+  "modal",
+  "popover",
+  "tooltip",
+];
+check(
+  CF.ELEVATION &&
+    ELEVATION_KEYS.every(
+      (k) => typeof CF.ELEVATION[k] === "string" && CF.ELEVATION[k].length > 0
+    ) &&
+    CF.ELEVATION["elevation-0"] === "none",
+  "ELEVATION must define elevation-0 ('none') through elevation-5 shadow strings"
+);
+check(
+  CF.Z_INDEX &&
+    Z_INDEX_KEYS.every(
+      (k) =>
+        typeof CF.Z_INDEX[k] === "number" && Number.isInteger(CF.Z_INDEX[k])
+    ),
+  "Z_INDEX must define integer values for base through tooltip"
+);
+for (let i = 1; i < Z_INDEX_KEYS.length; i++) {
+  const prev = Z_INDEX_KEYS[i - 1],
+    curr = Z_INDEX_KEYS[i];
+  check(
+    CF.Z_INDEX[curr] > CF.Z_INDEX[prev],
+    `Z_INDEX.${curr} (${CF.Z_INDEX[curr]}) must exceed Z_INDEX.${prev} (${CF.Z_INDEX[prev]})`
+  );
+}
+
 // Every combination resolves to a complete set of CSS variables
 for (const layout of Object.keys(CF.LAYOUTS))
   for (const palette of Object.keys(CF.PALETTES))
@@ -103,6 +151,23 @@ for (const layout of Object.keys(CF.LAYOUTS))
         `${layout}/${palette}/${effect}: bad vars ${bad
           .map((b) => b[0])
           .join(", ")}`
+      );
+      const missingElevation = ELEVATION_KEYS.filter(
+        (k) =>
+          typeof R.vars["--" + k] !== "string" || R.vars["--" + k].length === 0
+      );
+      check(
+        missingElevation.length === 0,
+        `${layout}/${palette}/${effect}: missing elevation vars ${missingElevation.join(", ")}`
+      );
+      const missingZ = Z_INDEX_KEYS.filter(
+        (k) =>
+          typeof R.vars["--z-" + k] !== "string" ||
+          !/^\d+$/.test(R.vars["--z-" + k])
+      );
+      check(
+        missingZ.length === 0,
+        `${layout}/${palette}/${effect}: missing z-index vars ${missingZ.join(", ")}`
       );
       if (CF.CLAMPS[palette] && CF.CLAMPS[palette].effect)
         check(
@@ -220,6 +285,14 @@ for (const f of ["app.dc.html", "theme-system.dc.html"]) {
 check(
   docs("index.html").includes('src="cf-system.js"'),
   "index.html: does not load cf-system.js"
+);
+
+// Stylesheet layering rules must use --z-* tokens instead of hardcoded numbers
+const uiCss = docs("cf-ui.css");
+const hardcodedZ = uiCss.match(/z-index\s*:\s*-?\d+/gi) || [];
+check(
+  hardcodedZ.length === 0,
+  `cf-ui.css: hardcoded numeric z-index declarations remain (${hardcodedZ.join(", ")})`
 );
 
 console.log(`System checks: ${checks} · failures: ${failures}`);
