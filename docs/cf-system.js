@@ -2153,7 +2153,11 @@
     const reduced =
       opts.reduced != null ? Boolean(opts.reduced) : prefersReducedMotion();
     const readerKey = opts.reader || "sepia";
-    const cacheKey = `${T.layout}|${T.palette}|${T.effect}|${T.motion}|${enforce ? 1 : 0}|${reduced ? 1 : 0}|${readerKey}|${requested.layout}|${requested.palette}|${requested.effect}|${requested.motion}`;
+    const cacheKey = `${T.layout}|${T.palette}|${T.effect}|${T.motion}|${
+      enforce ? 1 : 0
+    }|${reduced ? 1 : 0}|${readerKey}|${requested.layout}|${
+      requested.palette
+    }|${requested.effect}|${requested.motion}`;
     if (resolveCache[cacheKey]) return resolveCache[cacheKey];
 
     const L = LAYOUTS[T.layout],

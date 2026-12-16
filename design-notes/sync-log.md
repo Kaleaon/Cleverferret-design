@@ -30,16 +30,16 @@ Spec side re-checked 2026-11-29 (D5) against the current `cf-system.js` PALETTES
 tracks Ktheme's PALETTES table (D6/D7 sync); `CFTokens.kt` side is still the 2026-10-11 sync
 and needs re-checking against the current app repo. Only the metal brushes match.
 
-| Pack                              | Spec primary / background | CFTokens.kt primary / background                          |
-| --------------------------------- | ------------------------- | --------------------------------------------------------- |
-| Navy Gold                         | `#D4AF37` / `#0A1630`     | `#FFD166` / `#0E1D33`                                     |
-| Rose Gold                         | `#C1818B` / `#3D1F2B`     | `#E6B0A2` / `#2A0E14`                                     |
-| Emerald Silver                    | `#C0C0C0` / `#0D3B2E`     | `#CDD3D6` / `#0A1F18`                                     |
-| Midnight Amber                    | `#FFBF00` / `#0C1824`     | `#FFA94D` / `#0A0608`                                     |
-| Neo-Noir Neon                     | `#AA43FF` / `#090A10`     | `#FF2EAA` / `#080014`                                     |
+| Pack                              | Spec primary / background | CFTokens.kt primary / background                                                                    |
+| --------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| Navy Gold                         | `#D4AF37` / `#0A1630`     | `#FFD166` / `#0E1D33`                                                                               |
+| Rose Gold                         | `#C1818B` / `#3D1F2B`     | `#E6B0A2` / `#2A0E14`                                                                               |
+| Emerald Silver                    | `#C0C0C0` / `#0D3B2E`     | `#CDD3D6` / `#0A1F18`                                                                               |
+| Midnight Amber                    | `#FFBF00` / `#0C1824`     | `#FFA94D` / `#0A0608`                                                                               |
+| Neo-Noir Neon                     | `#AA43FF` / `#090A10`     | `#FF2EAA` / `#080014`                                                                               |
 | LCARS                             | `#FF9900` / `#000000`     | `#F2A65A` / `#000000` (primary now differs too; other roles still differ per the Oct 11 comparison) |
-| Metro                             | `#00AEEF` / `#000000`     | `#00B7C3` / `#000000` (backgrounds now agree)                                     |
-| Paper & Ink, E-Ink, High Contrast | match                     | match                                                     |
+| Metro                             | `#00AEEF` / `#000000`     | `#00B7C3` / `#000000` (backgrounds now agree)                                                       |
+| Paper & Ink, E-Ink, High Contrast | match                     | match                                                                                               |
 
 Suggested fix: pick one set as canonical and generate the other from it. `cf-system.js` already
 exports everything a generator would need.
