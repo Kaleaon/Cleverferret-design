@@ -1587,3 +1587,35 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
     transform: scaleY(1);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .prototype-shell,
+  .cf-screen {
+    --motion-duration-fast: 0ms;
+    --motion-duration-normal: 0ms;
+    --motion-duration-slow: 0ms;
+    --motion-duration-shimmer: 0ms;
+    --motion-duration-pulse: 0ms;
+    --motion-duration-skeleton: 0ms;
+    --shim: none;
+    --pulse: none;
+    --enter: none;
+    --skelAnim: none;
+    --press: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-name: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cf-cta:active,
+  .cf-btn:active,
+  .cf-chip:active,
+  .cf-tile:active {
+    transform: none !important;
+  }
+}

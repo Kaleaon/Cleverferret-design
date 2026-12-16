@@ -109,7 +109,79 @@ for (const layout of Object.keys(CF.LAYOUTS))
           R.T.effect === CF.CLAMPS[palette].effect,
           `${palette} should lock effect`
         );
+      if (CF.CLAMPS[palette] && CF.CLAMPS[palette].motion)
+        check(
+          R.T.motion === CF.CLAMPS[palette].motion,
+          `${palette} should lock motion`
+        );
     }
+
+// DTCG motion tokens, standard easing coordinates, and reduced-motion resolution
+const REQUIRED_EASINGS = [
+  "linear",
+  "ease",
+  "ease-in",
+  "ease-out",
+  "ease-in-out",
+  "emphasized",
+];
+for (const easingName of REQUIRED_EASINGS) {
+  const coords = CF.MOTION_EASING_COORDINATES[easingName];
+  check(
+    Array.isArray(coords) &&
+      coords.length === 4 &&
+      coords.every((n) => typeof n === "number" && Number.isFinite(n)),
+    `motion easing ${easingName}: expected 4 finite cubic-bezier coordinates`
+  );
+}
+const fullMotion = CF.resolve(
+  { layout: "compose", palette: "navy", effect: "architect", motion: "system" },
+  { reduced: false }
+);
+const reducedMotion = CF.resolve(
+  { layout: "compose", palette: "navy", effect: "architect", motion: "system" },
+  { reduced: true }
+);
+const einkMotion = CF.resolve(
+  { layout: "compose", palette: "eink", effect: "architect", motion: "on" },
+  { reduced: false }
+);
+check(
+  fullMotion.vars["--motion-duration-fast"] === "100ms" &&
+    fullMotion.vars["--motion-duration-normal"] === "200ms" &&
+    fullMotion.vars["--motion-duration-slow"] === "320ms",
+  "resolve() full-motion should emit --motion-duration-fast/normal/slow"
+);
+check(
+  fullMotion.vars["--motion-easing-emphasized"] ===
+    "cubic-bezier(0.2, 0, 0, 1)" &&
+    fullMotion.vars["--motion-easing-linear"] === "cubic-bezier(0, 0, 1, 1)",
+  "resolve() should emit --motion-easing-* custom properties"
+);
+check(
+  fullMotion.vars["--enter"].includes("cfIn") &&
+    fullMotion.vars["--pulse"].includes("cfPulse") &&
+    fullMotion.vars["--shim"].includes("cfShimmer"),
+  "resolve() full-motion should retain cfIn, cfPulse, and cfShimmer keyframes"
+);
+check(
+  reducedMotion.vars["--motion-duration-fast"] === "0ms" &&
+    reducedMotion.vars["--motion-duration-normal"] === "0ms" &&
+    reducedMotion.vars["--motion-duration-slow"] === "0ms" &&
+    reducedMotion.vars["--enter"] === "none" &&
+    reducedMotion.vars["--pulse"] === "none" &&
+    reducedMotion.vars["--shim"] === "none" &&
+    reducedMotion.vars["--press"] === "none",
+  "resolve() with reduced: true should clamp durations to 0ms and disable animations/press"
+);
+check(
+  !einkMotion.motionOn &&
+    einkMotion.vars["--motion-duration-normal"] === "0ms" &&
+    einkMotion.vars["--enter"] === "none" &&
+    einkMotion.vars["--pulse"] === "none" &&
+    einkMotion.motionTokens.duration.$value === "0ms",
+  "eink palette must lock motion to off even when motion: on is requested"
+);
 
 // Screens: registry, app template and logic agree
 const app = docs("app.dc.html");

@@ -88,6 +88,7 @@ function buildThemeJson(paletteId) {
       errorContainer,
       onErrorContainer,
     },
+    motion: CF.motionTokenGroup({ palette: paletteId }),
   };
 }
 
@@ -194,7 +195,9 @@ function main() {
   } else {
     const existingCatalog = fs.readFileSync(catalogPath, "utf8");
     if (existingCatalog !== catalogContent) {
-      drifts.push("docs/theme-catalog.json is out of sync with docs/cf-system.js");
+      drifts.push(
+        "docs/theme-catalog.json is out of sync with docs/cf-system.js"
+      );
     }
   }
 
@@ -235,7 +238,9 @@ function main() {
     for (const d of drifts) {
       console.error(`  - ${d}`);
     }
-    console.error("Run 'node scripts/generate-theme-catalog.mjs' to regenerate.");
+    console.error(
+      "Run 'node scripts/generate-theme-catalog.mjs' to regenerate."
+    );
     process.exit(1);
   }
 

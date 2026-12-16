@@ -40,14 +40,14 @@ From `design-notes/design-language.md` — these govern every decision below:
 
 ## How this repo fits together
 
-| Piece | File | Role |
-| --- | --- | --- |
-| Tokens & resolver | `docs/cf-system.js` | Single source of truth (browser + Node). `CF.resolve(theme)` turns `{layout, palette, effect, motion}` into the CSS custom properties the UI kit reads. |
-| UI kit | `docs/cf-ui.css` | Component classes shared by the prototype and the spec page; everything reads the resolved custom properties. |
-| App prototype | `docs/app.dc.html` | 20 navigable screens with real state; deep links such as `app.dc.html?screen=inbox&layout=sweep&palette=lcars&effect=flat`. |
-| Theme spec | `docs/theme-system.dc.html` | Foundations, packs, LCARS conformance, WCAG audit, components, portable theme JSON. |
-| Landing page | `docs/index.html` | Overview, principles, colour packs, screen-to-source map (generated from `CF.SCREENS`, so it cannot drift from the prototype). |
-| Layout contract | `docs/standards/layouts.v1.json` | Mirrored Ktheme universal layout standards v1 (see below); parity is hash-pinned in tests. |
+| Piece             | File                             | Role                                                                                                                                                    |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens & resolver | `docs/cf-system.js`              | Single source of truth (browser + Node). `CF.resolve(theme)` turns `{layout, palette, effect, motion}` into the CSS custom properties the UI kit reads. |
+| UI kit            | `docs/cf-ui.css`                 | Component classes shared by the prototype and the spec page; everything reads the resolved custom properties.                                           |
+| App prototype     | `docs/app.dc.html`               | 20 navigable screens with real state; deep links such as `app.dc.html?screen=inbox&layout=sweep&palette=lcars&effect=flat`.                             |
+| Theme spec        | `docs/theme-system.dc.html`      | Foundations, packs, LCARS conformance, WCAG audit, components, portable theme JSON.                                                                     |
+| Landing page      | `docs/index.html`                | Overview, principles, colour packs, screen-to-source map (generated from `CF.SCREENS`, so it cannot drift from the prototype).                          |
+| Layout contract   | `docs/standards/layouts.v1.json` | Mirrored Ktheme universal layout standards v1 (see below); parity is hash-pinned in tests.                                                              |
 
 Default theme (`DEFAULT_THEME` in `cf-system.js`): layout `compose`, palette `navy`
 (Navy Gold), effect `sheen`, motion `system`.
@@ -64,15 +64,15 @@ Full detail in [screen-inventory.md](design-notes/screen-inventory.md). Summary:
   Downloads, Settings. Search and Item detail are pushed screens, not tabs.
 - **Navigation is a layout-pack property**, not an app-wide constant:
 
-| Layout pack | Phone | Wide (≥720px prototype width) | Character |
-| --- | --- | --- | --- |
-| Compose | bottom bar | 72px rail | MD3, pill CTAs (default) |
-| Ink Terminal | tabs | rail | mono, 4px corners, tracked caps |
-| Sweep Console | LCARS split frame (rail segments are the nav) | same frame | elbows, segmented rail, Antonio |
-| Metro Tiles | pivot + app bar | pivot + app bar | zero radius, lowercase pivots, accent tiles |
-| Aero Glass | tabs | rail | soft glossy panels |
-| Rule & Rail | side rail | side rail | hairlines, sharp corners, 0.3em tracking |
-| Press | tabs | rail | editorial serif, quiet rows |
+| Layout pack   | Phone                                         | Wide (≥720px prototype width) | Character                                   |
+| ------------- | --------------------------------------------- | ----------------------------- | ------------------------------------------- |
+| Compose       | bottom bar                                    | 72px rail                     | MD3, pill CTAs (default)                    |
+| Ink Terminal  | tabs                                          | rail                          | mono, 4px corners, tracked caps             |
+| Sweep Console | LCARS split frame (rail segments are the nav) | same frame                    | elbows, segmented rail, Antonio             |
+| Metro Tiles   | pivot + app bar                               | pivot + app bar               | zero radius, lowercase pivots, accent tiles |
+| Aero Glass    | tabs                                          | rail                          | soft glossy panels                          |
+| Rule & Rail   | side rail                                     | side rail                     | hairlines, sharp corners, 0.3em tracking    |
+| Press         | tabs                                          | rail                          | editorial serif, quiet rows                 |
 
 - **Playback and feedback never cover content.** The player docks in its own row and toasts
   use one persistent live region (see Patterns in the design language doc); Sweep Console
@@ -128,47 +128,47 @@ refreshed for 39 packs by queue D15, `d15-catalog.py`), so a
 pack added to the code without a row here means the generator was not
 re-run. Counts: 39 packs × 7 layouts × 8 effects = 2,184 combinations.
 
-| Pack | Display name | Family | Ktheme source |
-| --- | --- | --- | --- |
-| `ink` | Ink Terminal | Terminal & Neon | `ink-terminal-modern.json` |
-| `noir` | Neo-Noir Neon | Terminal & Neon | `neo-noir-neon.json` |
-| `metro` | Windows Phone Metro | Terminal & Neon | `windows-phone-metro.json` |
-| `metro_cyan` | Metro Cyan | Terminal & Neon | `metro-cyan.json` |
-| `metro_magenta` | Metro Magenta | Terminal & Neon | PALETTES-table only (mockup-only, X1 — no canonical file) |
-| `material_design_dark` | Material Design 3 Dark | Terminal & Neon | `material-design-dark.json` |
-| `liquid_glass_dark` | Liquid Glass Dark | Terminal & Neon | `liquid-glass-dark.json` |
-| `metro_zune` | Metro Zune Orange | Terminal & Neon | PALETTES-table only (minted file in linkpoint-design; X3) |
-| `aurora` | Aurora Glass Night | Terminal & Neon | `aurora-glass-night.json` |
-| `slatec` | Slate Cyan | Terminal & Neon | `slate-cyan.json` |
-| `lcars` | LCARS Amber | Console & Amber | `lcars.json` |
-| `lcars_blue` | LCARS Okuda Blue | Console & Amber | PALETTES-table only (mockup-only, X1 — no canonical file) |
-| `lcars_tng` | LCARS — TNG | Console & Amber | `lcars-tng.json` |
-| `amber` | Midnight Amber | Console & Amber | `midnight-amber.json` |
-| `royalb` | Royal Bronze | Console & Amber | `royal-bronze.json` |
-| `forest` | Forest Copper | Console & Amber | `forest-copper.json` |
-| `crimson` | Obsidian Crimson | Console & Amber | `obsidian-crimson.json` |
-| `stargate_atlantis` | Stargate Atlantis | Console & Amber | `stargate-atlantis.json` |
-| `stargate_sg1` | Stargate SG-1 | Console & Amber | `stargate-sg1.json` |
-| `navy` | Navy Gold | Metal & Jewel | `navy-gold.json` |
-| `cobalt` | Linkpoint Cobalt | Metal & Jewel | `linkpoint-cobalt.json` |
-| `gold` | Linkpoint Gold | Metal & Jewel | `linkpoint-gold.json` |
-| `deco` | Art Deco | Metal & Jewel | `art-deco.json` |
-| `emerald` | Emerald Silver | Metal & Jewel | `emerald-silver.json` |
-| `royals` | Royal Silver | Metal & Jewel | `royal-silver.json` |
-| `deep` | Deep Purple Platinum | Metal & Jewel | `deep-purple-platinum.json` |
-| `charcoal` | Charcoal Champagne | Metal & Jewel | `charcoal-champagne.json` |
-| `slateg` | Slate Gunmetal | Metal & Jewel | `slate-gunmetal.json` |
-| `rose` | Rose Gold | Metal & Jewel | `rose-gold.json` |
-| `burgundy` | Burgundy Rose Gold | Metal & Jewel | `burgundy-rose-gold.json` |
-| `aero` | Frutiger Aero | Daylight | `frutiger-aero.json` |
-| `paper` | Paper & Ink | Daylight | `paper-ink.json` |
-| `nouveau` | Art Nouveau | Daylight | `art-nouveau.json` |
-| `calm` | Calm Clinical | Daylight | `calm-clinical.json` |
-| `solarpunk` | Solarpunk Civic | Daylight | `solarpunk-civic.json` |
-| `material_design` | Material Design 3 | Daylight | `material-design.json` |
-| `liquid_glass` | Liquid Glass | Daylight | `liquid-glass.json` |
-| `eink` | E-Ink Monochrome | Accessibility | CleverFerret-only (no Ktheme source) |
-| `contrast` | High Contrast | Accessibility | CleverFerret-only (no Ktheme source) |
+| Pack                   | Display name           | Family          | Ktheme source                                             |
+| ---------------------- | ---------------------- | --------------- | --------------------------------------------------------- |
+| `ink`                  | Ink Terminal           | Terminal & Neon | `ink-terminal-modern.json`                                |
+| `noir`                 | Neo-Noir Neon          | Terminal & Neon | `neo-noir-neon.json`                                      |
+| `metro`                | Windows Phone Metro    | Terminal & Neon | `windows-phone-metro.json`                                |
+| `metro_cyan`           | Metro Cyan             | Terminal & Neon | `metro-cyan.json`                                         |
+| `metro_magenta`        | Metro Magenta          | Terminal & Neon | PALETTES-table only (mockup-only, X1 — no canonical file) |
+| `material_design_dark` | Material Design 3 Dark | Terminal & Neon | `material-design-dark.json`                               |
+| `liquid_glass_dark`    | Liquid Glass Dark      | Terminal & Neon | `liquid-glass-dark.json`                                  |
+| `metro_zune`           | Metro Zune Orange      | Terminal & Neon | PALETTES-table only (minted file in linkpoint-design; X3) |
+| `aurora`               | Aurora Glass Night     | Terminal & Neon | `aurora-glass-night.json`                                 |
+| `slatec`               | Slate Cyan             | Terminal & Neon | `slate-cyan.json`                                         |
+| `lcars`                | LCARS Amber            | Console & Amber | `lcars.json`                                              |
+| `lcars_blue`           | LCARS Okuda Blue       | Console & Amber | PALETTES-table only (mockup-only, X1 — no canonical file) |
+| `lcars_tng`            | LCARS — TNG            | Console & Amber | `lcars-tng.json`                                          |
+| `amber`                | Midnight Amber         | Console & Amber | `midnight-amber.json`                                     |
+| `royalb`               | Royal Bronze           | Console & Amber | `royal-bronze.json`                                       |
+| `forest`               | Forest Copper          | Console & Amber | `forest-copper.json`                                      |
+| `crimson`              | Obsidian Crimson       | Console & Amber | `obsidian-crimson.json`                                   |
+| `stargate_atlantis`    | Stargate Atlantis      | Console & Amber | `stargate-atlantis.json`                                  |
+| `stargate_sg1`         | Stargate SG-1          | Console & Amber | `stargate-sg1.json`                                       |
+| `navy`                 | Navy Gold              | Metal & Jewel   | `navy-gold.json`                                          |
+| `cobalt`               | Linkpoint Cobalt       | Metal & Jewel   | `linkpoint-cobalt.json`                                   |
+| `gold`                 | Linkpoint Gold         | Metal & Jewel   | `linkpoint-gold.json`                                     |
+| `deco`                 | Art Deco               | Metal & Jewel   | `art-deco.json`                                           |
+| `emerald`              | Emerald Silver         | Metal & Jewel   | `emerald-silver.json`                                     |
+| `royals`               | Royal Silver           | Metal & Jewel   | `royal-silver.json`                                       |
+| `deep`                 | Deep Purple Platinum   | Metal & Jewel   | `deep-purple-platinum.json`                               |
+| `charcoal`             | Charcoal Champagne     | Metal & Jewel   | `charcoal-champagne.json`                                 |
+| `slateg`               | Slate Gunmetal         | Metal & Jewel   | `slate-gunmetal.json`                                     |
+| `rose`                 | Rose Gold              | Metal & Jewel   | `rose-gold.json`                                          |
+| `burgundy`             | Burgundy Rose Gold     | Metal & Jewel   | `burgundy-rose-gold.json`                                 |
+| `aero`                 | Frutiger Aero          | Daylight        | `frutiger-aero.json`                                      |
+| `paper`                | Paper & Ink            | Daylight        | `paper-ink.json`                                          |
+| `nouveau`              | Art Nouveau            | Daylight        | `art-nouveau.json`                                        |
+| `calm`                 | Calm Clinical          | Daylight        | `calm-clinical.json`                                      |
+| `solarpunk`            | Solarpunk Civic        | Daylight        | `solarpunk-civic.json`                                    |
+| `material_design`      | Material Design 3      | Daylight        | `material-design.json`                                    |
+| `liquid_glass`         | Liquid Glass           | Daylight        | `liquid-glass.json`                                       |
+| `eink`                 | E-Ink Monochrome       | Accessibility   | CleverFerret-only (no Ktheme source)                      |
+| `contrast`             | High Contrast          | Accessibility   | CleverFerret-only (no Ktheme source)                      |
 
 ## Foundations
 
@@ -197,11 +197,13 @@ layout (`contentCase: preserve`); navigation case is a layout property.
 
 ### Motion
 
-Durations (`MOTION`): fast 100ms (press feedback, toggles), normal 200ms (screen enter,
-sheets, chips), slow 320ms (large surfaces, onboarding). Easings: standard
-`cubic-bezier(.2,0,0,1)`, decelerate `cubic-bezier(.05,.7,.1,1)`. Loops: shimmer 2.8s, pulse
-2.4s — only under the effect packs that own them, and all motion follows the system setting
-(`motion: "system"`; reduced motion disables enter/shimmer/pulse/press transforms).
+W3C DTCG motion tokens (`MOTION_TOKENS`, `MOTION`, and `MOTION_EASING_COORDINATES` in `docs/cf-system.js`):
+
+- **Durations (`$type: "duration"`):** fast `100ms` (press feedback, toggles), normal `200ms` (screen enter, sheets, chips), slow `320ms` (large surfaces, onboarding). Loops: shimmer `2800ms`, pulse `2400ms`, skeleton `1400ms` — only under the effect packs that own them.
+- **Standard easing coordinates (`$type: "cubicBezier"`):** `linear` `[0, 0, 1, 1]`, `ease` `[0.25, 0.1, 0.25, 1]`, `ease-in` `[0.42, 0, 1, 1]`, `ease-out` `[0, 0, 0.58, 1]`, `ease-in-out` `[0.42, 0, 0.58, 1]`, `emphasized` / `standard` `[0.2, 0, 0, 1]`, `decelerate` `[0.05, 0.7, 0.1, 1]`.
+- **Resolved CSS custom properties:** `CF.resolve()` emits individual `--motion-duration-*` (`fast`, `normal`, `slow`, `shimmer`, `pulse`, `skeleton`, `reduced`) and `--motion-easing-*` (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `emphasized`, `standard`, `decelerate`, `reduced`) tokens alongside composite `--shim`, `--pulse`, `--enter`, `--skelAnim`, and `--press` variables.
+- **Reduced motion & E-Ink clamps:** all motion follows the system setting (`motion: "system"`); `prefers-reduced-motion: reduce` (via both `CF.resolve()` and `@media (prefers-reduced-motion: reduce)` in `docs/cf-ui.css`) clamps active durations to `0ms` and disables enter/shimmer/pulse/press transforms. E-Ink locks `motion: "off"`.
+- **AST Exporters:** `scripts/export-motion-assets.mjs` binds Ktheme's `MotionASTTransformer` to emit Jetpack Compose (`MotionTokens` / `KthemeMotion`) and CSS motion assets from the same DTCG definitions.
 
 ### Effects
 
@@ -239,32 +241,32 @@ Non-negotiables, from `cf-system.js` contrast targets, `cf-ui.css` and the desig
 Classes are in `docs/cf-ui.css` (prefix `cf-`); library-management components use the `lm-`
 prefix. States listed are the ones the kit or the design language actually defines.
 
-| Component | Where / class | States & notes |
-| --- | --- | --- |
-| App shell / viewport | `cf-shell`, `cf-viewport`, `cf-screen` | Screen enter animation (200ms) or none under reduced motion; shell insets/radius are theme vars |
-| Status bar (prototype) | `cf-statusbar` | Prototype chrome only |
-| Top bar / wordmark | `cf-topbar` (`.pushed` variant), `cf-appbar-title`, `cf-wordmark` | Title truncates with ellipsis; letter-spacing is a theme var |
-| Bottom bar / rail nav | nav vars `--navbg` etc. | Bar → rail at 720px for bar/tabs layouts; active item uses primary tint/glow per effect |
-| Icon button | `cf-iconbtn` (`.sm` 40×44) | default, hover (`--hover` wash), `aria-pressed="true"` (primary-text colour), focus-visible; still ≥48px target in shared controls per the refinement plan |
-| Card | `cf-card` (`.hero`) | Surface treatment is a layout property (box / lcars / flat / soft / rule / quiet); borders/shadow/backdrop all theme vars |
-| Primary CTA | `cf-cta` | One per screen; metal brush or solid per effect; Press = quiet solid, weight 600 vs 900 elsewhere; pulse only with Architect/Prism |
-| Metal chip / label | `cf-chip-metal`, `cf-kind`, `cf-metal-text` | Uppercase tracked label; text brush separately contrast-corrected |
-| Text styles | `cf-title`, `cf-sub`, `cf-meta`, `cf-group-label`, `cf-ell`, `cf-clamp2` | Kind label uses `--priText`; metadata minimum size is a layout contract value |
-| Progress track | `cf-track` (`.thin`), `cf-fill` | Fill = primary; used for item progress and player position |
-| Section header | pattern (design language) | LCARS packs: cap → title → bar → end cap; others: plain title |
-| Tonal action | `lm-act` | Secondary actions that still need weight (inbox rows, library manager) |
-| Pipeline strip | Import inbox | Scan → Normalize → Match → Repair → File; next stage with work left is highlighted |
-| Confidence badge | inbox, Fix match | ≥90 strong (files automatically), 60–89 needs review, <60 weak/no match; icon + label + status colour, never colour alone |
-| Field diff | Fix match | One checkbox per field; unticked fields keep their current value |
-| Issue switch row | File repair | Severity icon, problem, fix, before → after; originals kept 30 days (repairs are reversible) |
-| Path template | Sort rules | Path tokens shown as chips; Calibre layout for books, Plex/Jellyfin for video and music |
-| Hierarchical tag | Tag explorer, Item detail | `Parent › Child` breadcrumb, count, source icon (You, Auto, Calibre, Plex, Jellyfin) |
-| Manifest form | Calibre plugins | Switch, text, secret, segmented and chips fields replace Qt dialogs; see `design-notes/calibre-plugins.md` |
-| Mini player / player | player tokens (`CFPlayerControls`) | Docked row, never overlaying content; play button = primary container/on-primary; track/thumb derived from pack roles |
-| Reader pages | Reader screen | Day / Sepia / Night page themes; canvas exempt from pattern, grain and glow |
-| Empty / loading / error | `cf-empty`, `cf-skel` | Skeleton shimmer follows the motion setting; error state uses failed status with a Retry action |
-| Toast / feedback | one persistent `role="status"` live region | Never one live region per toast |
-| Search & filter strips | Search, Library | Horizontally scrollable filter/pivot strips stay scrollable; targets ≥48px |
+| Component               | Where / class                                                            | States & notes                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App shell / viewport    | `cf-shell`, `cf-viewport`, `cf-screen`                                   | Screen enter animation (200ms) or none under reduced motion; shell insets/radius are theme vars                                                            |
+| Status bar (prototype)  | `cf-statusbar`                                                           | Prototype chrome only                                                                                                                                      |
+| Top bar / wordmark      | `cf-topbar` (`.pushed` variant), `cf-appbar-title`, `cf-wordmark`        | Title truncates with ellipsis; letter-spacing is a theme var                                                                                               |
+| Bottom bar / rail nav   | nav vars `--navbg` etc.                                                  | Bar → rail at 720px for bar/tabs layouts; active item uses primary tint/glow per effect                                                                    |
+| Icon button             | `cf-iconbtn` (`.sm` 40×44)                                               | default, hover (`--hover` wash), `aria-pressed="true"` (primary-text colour), focus-visible; still ≥48px target in shared controls per the refinement plan |
+| Card                    | `cf-card` (`.hero`)                                                      | Surface treatment is a layout property (box / lcars / flat / soft / rule / quiet); borders/shadow/backdrop all theme vars                                  |
+| Primary CTA             | `cf-cta`                                                                 | One per screen; metal brush or solid per effect; Press = quiet solid, weight 600 vs 900 elsewhere; pulse only with Architect/Prism                         |
+| Metal chip / label      | `cf-chip-metal`, `cf-kind`, `cf-metal-text`                              | Uppercase tracked label; text brush separately contrast-corrected                                                                                          |
+| Text styles             | `cf-title`, `cf-sub`, `cf-meta`, `cf-group-label`, `cf-ell`, `cf-clamp2` | Kind label uses `--priText`; metadata minimum size is a layout contract value                                                                              |
+| Progress track          | `cf-track` (`.thin`), `cf-fill`                                          | Fill = primary; used for item progress and player position                                                                                                 |
+| Section header          | pattern (design language)                                                | LCARS packs: cap → title → bar → end cap; others: plain title                                                                                              |
+| Tonal action            | `lm-act`                                                                 | Secondary actions that still need weight (inbox rows, library manager)                                                                                     |
+| Pipeline strip          | Import inbox                                                             | Scan → Normalize → Match → Repair → File; next stage with work left is highlighted                                                                         |
+| Confidence badge        | inbox, Fix match                                                         | ≥90 strong (files automatically), 60–89 needs review, <60 weak/no match; icon + label + status colour, never colour alone                                  |
+| Field diff              | Fix match                                                                | One checkbox per field; unticked fields keep their current value                                                                                           |
+| Issue switch row        | File repair                                                              | Severity icon, problem, fix, before → after; originals kept 30 days (repairs are reversible)                                                               |
+| Path template           | Sort rules                                                               | Path tokens shown as chips; Calibre layout for books, Plex/Jellyfin for video and music                                                                    |
+| Hierarchical tag        | Tag explorer, Item detail                                                | `Parent › Child` breadcrumb, count, source icon (You, Auto, Calibre, Plex, Jellyfin)                                                                       |
+| Manifest form           | Calibre plugins                                                          | Switch, text, secret, segmented and chips fields replace Qt dialogs; see `design-notes/calibre-plugins.md`                                                 |
+| Mini player / player    | player tokens (`CFPlayerControls`)                                       | Docked row, never overlaying content; play button = primary container/on-primary; track/thumb derived from pack roles                                      |
+| Reader pages            | Reader screen                                                            | Day / Sepia / Night page themes; canvas exempt from pattern, grain and glow                                                                                |
+| Empty / loading / error | `cf-empty`, `cf-skel`                                                    | Skeleton shimmer follows the motion setting; error state uses failed status with a Retry action                                                            |
+| Toast / feedback        | one persistent `role="status"` live region                               | Never one live region per toast                                                                                                                            |
+| Search & filter strips  | Search, Library                                                          | Horizontally scrollable filter/pivot strips stay scrollable; targets ≥48px                                                                                 |
 
 A worked, self-contained example of the token model applied to a library home screen is in
 [`docs/samples/library-home.html`](docs/samples/library-home.html).
