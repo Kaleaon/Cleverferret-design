@@ -27,7 +27,9 @@ assert.ok(
 );
 
 const parsePx = (value) => {
-  const match = String(value).trim().match(/^(\d+(?:\.\d+)?)px$/);
+  const match = String(value)
+    .trim()
+    .match(/^(\d+(?:\.\d+)?)px$/);
   assert.ok(match, `Expected pixel token value, got: ${value}`);
   return Number(match[1]);
 };

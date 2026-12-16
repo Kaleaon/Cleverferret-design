@@ -83,7 +83,12 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-family:
+          Roboto,
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
         line-height: 1.45;
       }
       :focus-visible {
@@ -535,7 +540,9 @@
       <header class="topbar">
         <div class="wordmark">Clever<span class="accent">Ferret</span></div>
         <form class="search" role="search" action="#" method="get">
-          <label class="visually-hidden" for="search-input">Search your library</label>
+          <label class="visually-hidden" for="search-input"
+            >Search your library</label
+          >
           <input
             id="search-input"
             type="search"
@@ -548,7 +555,9 @@
 
       <!-- Primary navigation: the five tab destinations from CF.SCREENS -->
       <nav class="nav" aria-label="Primary">
-        <a href="#" aria-current="page"><span class="glyph" aria-hidden="true">⌂</span>Home</a>
+        <a href="#" aria-current="page"
+          ><span class="glyph" aria-hidden="true">⌂</span>Home</a
+        >
         <a href="#"><span class="glyph" aria-hidden="true">▦</span>Library</a>
         <a href="#"><span class="glyph" aria-hidden="true">◎</span>Discover</a>
         <a href="#"><span class="glyph" aria-hidden="true">↓</span>Downloads</a>
@@ -559,7 +568,8 @@
         <section aria-labelledby="home-heading">
           <h1 id="home-heading">Good evening</h1>
           <p class="lede">
-            1,284 items catalogued · 3 waiting in the import inbox · last sync 12 minutes ago
+            1,284 items catalogued · 3 waiting in the import inbox · last sync
+            12 minutes ago
           </p>
         </section>
 
@@ -567,36 +577,80 @@
         <section aria-labelledby="continue-heading">
           <div class="section-head">
             <h2 id="continue-heading">Continue</h2>
-            <button class="text-button" type="button">See all in progress</button>
+            <button class="text-button" type="button">
+              See all in progress
+            </button>
           </div>
           <div class="continue-strip">
-            <a class="continue-card" href="#" aria-label="Continue The Three-Body Problem, 42 percent read">
-              <span class="cover" style="background: #1b3a5c" aria-hidden="true">TB</span>
+            <a
+              class="continue-card"
+              href="#"
+              aria-label="Continue The Three-Body Problem, 42 percent read"
+            >
+              <span class="cover" style="background: #1b3a5c" aria-hidden="true"
+                >TB</span
+              >
               <span>
                 <span class="kind">Book</span><br />
                 <span class="item-title">The Three-Body Problem</span><br />
                 <span class="item-sub">Ch. 7 · 4h 12m left</span>
-                <span class="track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><span class="fill" style="display:block;width:42%"></span></span>
+                <span
+                  class="track"
+                  role="progressbar"
+                  aria-label="Reading progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="42"
+                  ><span class="fill" style="display: block; width: 42%"></span
+                ></span>
                 <span class="progress-text">42% read</span>
               </span>
             </a>
-            <a class="continue-card" href="#" aria-label="Continue Project Hail Mary, 71 percent listened">
-              <span class="cover" style="background: #5c2e1b" aria-hidden="true">PHM</span>
+            <a
+              class="continue-card"
+              href="#"
+              aria-label="Continue Project Hail Mary, 71 percent listened"
+            >
+              <span class="cover" style="background: #5c2e1b" aria-hidden="true"
+                >PHM</span
+              >
               <span>
                 <span class="kind">Audiobook</span><br />
                 <span class="item-title">Project Hail Mary</span><br />
                 <span class="item-sub">12h 04m played · 1.2× speed</span>
-                <span class="track" role="progressbar" aria-label="Listening progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="71"><span class="fill" style="display:block;width:71%"></span></span>
+                <span
+                  class="track"
+                  role="progressbar"
+                  aria-label="Listening progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="71"
+                  ><span class="fill" style="display: block; width: 71%"></span
+                ></span>
                 <span class="progress-text">71% listened</span>
               </span>
             </a>
-            <a class="continue-card" href="#" aria-label="Continue Saga Volume 11, 55 percent read">
-              <span class="cover" style="background: #1b5c3e" aria-hidden="true">S11</span>
+            <a
+              class="continue-card"
+              href="#"
+              aria-label="Continue Saga Volume 11, 55 percent read"
+            >
+              <span class="cover" style="background: #1b5c3e" aria-hidden="true"
+                >S11</span
+              >
               <span>
                 <span class="kind">Comic</span><br />
                 <span class="item-title">Saga · Vol. 11</span><br />
                 <span class="item-sub">Page 87 of 156</span>
-                <span class="track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55"><span class="fill" style="display:block;width:55%"></span></span>
+                <span
+                  class="track"
+                  role="progressbar"
+                  aria-label="Reading progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="55"
+                  ><span class="fill" style="display: block; width: 55%"></span
+                ></span>
                 <span class="progress-text">55% read</span>
               </span>
             </a>
@@ -614,7 +668,9 @@
             <li class="arrow" aria-hidden="true">→</li>
             <li>✓ Normalize <span class="count">· done</span></li>
             <li class="arrow" aria-hidden="true">→</li>
-            <li class="active">● Match <span class="count">· 1 needs review</span></li>
+            <li class="active">
+              ● Match <span class="count">· 1 needs review</span>
+            </li>
             <li class="arrow" aria-hidden="true">→</li>
             <li>Repair <span class="count">· 2 fixes queued</span></li>
             <li class="arrow" aria-hidden="true">→</li>
@@ -626,25 +682,78 @@
         <section aria-labelledby="library-grid-heading">
           <h2 id="library-grid-heading" tabindex="-1">Library</h2>
           <div class="filters" role="group" aria-label="Filter library by kind">
-            <button class="chip" type="button" aria-pressed="true" data-filter="all">All kinds</button>
-            <button class="chip" type="button" aria-pressed="false" data-filter="Book">Books</button>
-            <button class="chip" type="button" aria-pressed="false" data-filter="Audiobook">Audiobooks</button>
-            <button class="chip" type="button" aria-pressed="false" data-filter="Comic">Comics</button>
-            <button class="chip" type="button" aria-pressed="false" data-filter="Podcast">Podcasts</button>
+            <button
+              class="chip"
+              type="button"
+              aria-pressed="true"
+              data-filter="all"
+            >
+              All kinds
+            </button>
+            <button
+              class="chip"
+              type="button"
+              aria-pressed="false"
+              data-filter="Book"
+            >
+              Books
+            </button>
+            <button
+              class="chip"
+              type="button"
+              aria-pressed="false"
+              data-filter="Audiobook"
+            >
+              Audiobooks
+            </button>
+            <button
+              class="chip"
+              type="button"
+              aria-pressed="false"
+              data-filter="Comic"
+            >
+              Comics
+            </button>
+            <button
+              class="chip"
+              type="button"
+              aria-pressed="false"
+              data-filter="Podcast"
+            >
+              Podcasts
+            </button>
           </div>
           <ul class="grid" id="library-grid">
             <li class="card" data-kind="Book">
-              <a href="#" aria-label="Frankenstein by Mary Shelley, book, completed">
-                <span class="cover large" style="background: #4a2a1b" aria-hidden="true">F</span>
+              <a
+                href="#"
+                aria-label="Frankenstein by Mary Shelley, book, completed"
+              >
+                <span
+                  class="cover large"
+                  style="background: #4a2a1b"
+                  aria-hidden="true"
+                  >F</span
+                >
                 <span class="kind">Book</span>
                 <span class="item-title">Frankenstein</span>
                 <span class="item-sub">Mary Shelley · 1818</span>
-                <span class="status completed"><span aria-hidden="true">✓</span> Completed</span>
+                <span class="status completed"
+                  ><span aria-hidden="true">✓</span> Completed</span
+                >
               </a>
             </li>
             <li class="card" data-kind="Book">
-              <a href="#" aria-label="The Three-Body Problem by Liu Cixin, book, 42 percent read">
-                <span class="cover large" style="background: #1b3a5c" aria-hidden="true">TB</span>
+              <a
+                href="#"
+                aria-label="The Three-Body Problem by Liu Cixin, book, 42 percent read"
+              >
+                <span
+                  class="cover large"
+                  style="background: #1b3a5c"
+                  aria-hidden="true"
+                  >TB</span
+                >
                 <span class="kind">Book</span>
                 <span class="item-title">The Three-Body Problem</span>
                 <span class="item-sub">Liu Cixin · 2008</span>
@@ -652,8 +761,16 @@
               </a>
             </li>
             <li class="card" data-kind="Audiobook">
-              <a href="#" aria-label="Project Hail Mary by Andy Weir, audiobook, 71 percent listened">
-                <span class="cover large" style="background: #5c2e1b" aria-hidden="true">PHM</span>
+              <a
+                href="#"
+                aria-label="Project Hail Mary by Andy Weir, audiobook, 71 percent listened"
+              >
+                <span
+                  class="cover large"
+                  style="background: #5c2e1b"
+                  aria-hidden="true"
+                  >PHM</span
+                >
                 <span class="kind">Audiobook</span>
                 <span class="item-title">Project Hail Mary</span>
                 <span class="item-sub">Andy Weir · 2021</span>
@@ -661,17 +778,35 @@
               </a>
             </li>
             <li class="card" data-kind="Comic">
-              <a href="#" aria-label="Saga Volume 11 by Vaughan and Staples, comic, ongoing series">
-                <span class="cover large" style="background: #1b5c3e" aria-hidden="true">S11</span>
+              <a
+                href="#"
+                aria-label="Saga Volume 11 by Vaughan and Staples, comic, ongoing series"
+              >
+                <span
+                  class="cover large"
+                  style="background: #1b5c3e"
+                  aria-hidden="true"
+                  >S11</span
+                >
                 <span class="kind">Comic</span>
                 <span class="item-title">Saga · Vol. 11</span>
                 <span class="item-sub">Vaughan / Staples · 2024</span>
-                <span class="status ongoing"><span aria-hidden="true">●</span> Ongoing</span>
+                <span class="status ongoing"
+                  ><span aria-hidden="true">●</span> Ongoing</span
+                >
               </a>
             </li>
             <li class="card" data-kind="Podcast">
-              <a href="#" aria-label="Hard Fork Episode 184, podcast, 18 percent played">
-                <span class="cover large" style="background: #2e1b5c" aria-hidden="true">HF</span>
+              <a
+                href="#"
+                aria-label="Hard Fork Episode 184, podcast, 18 percent played"
+              >
+                <span
+                  class="cover large"
+                  style="background: #2e1b5c"
+                  aria-hidden="true"
+                  >HF</span
+                >
                 <span class="kind">Podcast</span>
                 <span class="item-title">Hard Fork · Ep. 184</span>
                 <span class="item-sub">NYT · 2026</span>
@@ -679,12 +814,22 @@
               </a>
             </li>
             <li class="card" data-kind="Audiobook">
-              <a href="#" aria-label="The Martian by Andy Weir, audiobook, downloading, 64 percent downloaded">
-                <span class="cover large" style="background: #6b2e12" aria-hidden="true">M</span>
+              <a
+                href="#"
+                aria-label="The Martian by Andy Weir, audiobook, downloading, 64 percent downloaded"
+              >
+                <span
+                  class="cover large"
+                  style="background: #6b2e12"
+                  aria-hidden="true"
+                  >M</span
+                >
                 <span class="kind">Audiobook</span>
                 <span class="item-title">The Martian</span>
                 <span class="item-sub">Andy Weir · 2014</span>
-                <span class="status downloading"><span aria-hidden="true">↓</span> Downloading · 64%</span>
+                <span class="status downloading"
+                  ><span aria-hidden="true">↓</span> Downloading · 64%</span
+                >
               </a>
             </li>
           </ul>
@@ -694,7 +839,9 @@
 
       <!-- Docked player bar: every control carries a visible text label -->
       <section class="player" aria-label="Now playing">
-        <span class="cover" style="background: #2e1b5c" aria-hidden="true">HF</span>
+        <span class="cover" style="background: #2e1b5c" aria-hidden="true"
+          >HF</span
+        >
         <div class="now">
           <div class="item-title">Hard Fork · Ep. 184</div>
           <div class="item-sub">NYT · Podcast</div>
@@ -702,15 +849,28 @@
         <div class="seek">
           <label class="visually-hidden" for="seek">Seek in episode</label>
           <span class="time" id="time-now">23:14</span>
-          <input id="seek" type="range" min="0" max="4682" value="1394" step="15" />
+          <input
+            id="seek"
+            type="range"
+            min="0"
+            max="4682"
+            value="1394"
+            step="15"
+          />
           <span class="time">1:18:02</span>
         </div>
         <div class="player-controls">
           <button class="pbtn" type="button" id="back-btn">
             <span aria-hidden="true">↺</span> Back 15s
           </button>
-          <button class="pbtn primary" type="button" id="play-btn" aria-pressed="false">
-            <span aria-hidden="true" id="play-glyph">▶</span> <span id="play-label">Play</span>
+          <button
+            class="pbtn primary"
+            type="button"
+            id="play-btn"
+            aria-pressed="false"
+          >
+            <span aria-hidden="true" id="play-glyph">▶</span>
+            <span id="play-label">Play</span>
           </button>
           <button class="pbtn" type="button" id="fwd-btn">
             <span aria-hidden="true">↻</span> Fwd 30s
@@ -760,20 +920,32 @@
         seek.addEventListener("input", function () {
           timeNow.textContent = fmt(Number(seek.value));
         });
-        document.getElementById("back-btn").addEventListener("click", function () {
-          seek.value = Number(seek.value) - 15;
-          timeNow.textContent = fmt(Number(seek.value));
-          announce("Back 15 seconds. " + fmt(Number(seek.value)) + " of 1:18:02.");
-        });
-        document.getElementById("fwd-btn").addEventListener("click", function () {
-          seek.value = Number(seek.value) + 30;
-          timeNow.textContent = fmt(Number(seek.value));
-          announce("Forward 30 seconds. " + fmt(Number(seek.value)) + " of 1:18:02.");
-        });
+        document
+          .getElementById("back-btn")
+          .addEventListener("click", function () {
+            seek.value = Number(seek.value) - 15;
+            timeNow.textContent = fmt(Number(seek.value));
+            announce(
+              "Back 15 seconds. " + fmt(Number(seek.value)) + " of 1:18:02."
+            );
+          });
+        document
+          .getElementById("fwd-btn")
+          .addEventListener("click", function () {
+            seek.value = Number(seek.value) + 30;
+            timeNow.textContent = fmt(Number(seek.value));
+            announce(
+              "Forward 30 seconds. " + fmt(Number(seek.value)) + " of 1:18:02."
+            );
+          });
 
         /* Kind filters: pressed chip filters the grid; the note says what is shown. */
-        var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
-        var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+        var chips = Array.prototype.slice.call(
+          document.querySelectorAll(".chip")
+        );
+        var cards = Array.prototype.slice.call(
+          document.querySelectorAll(".card")
+        );
         var note = document.getElementById("filter-note");
         chips.forEach(function (chip) {
           chip.addEventListener("click", function () {
@@ -791,7 +963,13 @@
             note.textContent =
               f === "all"
                 ? "Showing all kinds."
-                : "Showing " + shown + " " + f.toLowerCase() + " item" + (shown === 1 ? "" : "s") + ".";
+                : "Showing " +
+                  shown +
+                  " " +
+                  f.toLowerCase() +
+                  " item" +
+                  (shown === 1 ? "" : "s") +
+                  ".";
             announce(note.textContent);
           });
         });

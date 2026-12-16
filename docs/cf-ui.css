@@ -19,6 +19,41 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+.cf-skip-link {
+  position: absolute;
+  top: -9999px;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  z-index: var(--z-tooltip, 700);
+}
+.cf-skip-link:focus,
+.cf-skip-link:focus-visible {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  border-radius: 8px;
+  background: var(--pri, #8b94ff);
+  color: var(--pri-ink, var(--onpri, #0f1117));
+  font:
+    700 14px/1.2 Inter,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  outline: 2px solid var(--focus, #ffffff);
+  outline-offset: 2px;
+  z-index: var(--z-tooltip, 700);
+}
 :where(.cf-ui) button {
   font: inherit;
   color: inherit;
@@ -183,9 +218,23 @@
   border-right: var(--cbr);
   border-bottom: var(--cbb);
   border-left: var(--cbl);
-  box-shadow: var(--csh);
+  box-shadow: var(--csh, var(--elevation-0));
   -webkit-backdrop-filter: var(--bf);
   backdrop-filter: var(--bf);
+}
+.cf-card.cf-press {
+  transition:
+    transform 0.1s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+:where(
+    :not([data-layout="press"]):not([data-layout="sweep"]):not(
+        [data-layout="terminal"]
+      ):not([data-layout="rules"])
+  )
+  > .cf-viewport
+  .cf-card.cf-press:is(:hover, :focus-visible) {
+  box-shadow: var(--elevation-3);
 }
 .cf-card.hero {
   background: var(--herobg);
@@ -552,13 +601,13 @@
   left: 16px;
   right: 16px;
   bottom: var(--toastB);
-  z-index: 6;
+  z-index: var(--z-toast);
   padding: 14px 16px;
   border-radius: 4px;
   background: var(--ink);
   color: var(--bg);
   font: 500 14px/20px var(--ff);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--elevation-4);
   animation: var(--enter);
 }
 input[type="range"].cf-range {
@@ -749,7 +798,7 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
   left: 0;
   right: 0;
   background: var(--surf);
-  z-index: 2;
+  z-index: var(--z-header);
 }
 .rd-reveal {
   position: absolute;
@@ -763,7 +812,7 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
   justify-content: center;
   color: var(--rpmuted);
   background: transparent;
-  z-index: 2;
+  z-index: var(--z-header);
 }
 .rd-reveal:hover,
 .rd-reveal:focus-visible {
@@ -1332,7 +1381,7 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
   overflow: hidden;
   -webkit-backdrop-filter: var(--bf);
   backdrop-filter: var(--bf);
-  z-index: 3;
+  z-index: var(--z-dock);
 }
 .cf-control-label {
   display: none;
@@ -1351,7 +1400,7 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
   font-weight: 600;
 }
 [data-layout="press"] .cf-mini {
-  box-shadow: none;
+  box-shadow: var(--elevation-0);
   border-bottom: 1px solid var(--hair);
 }
 [data-layout="rules"] .cf-media-title {
@@ -1511,12 +1560,12 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
   grid-row: 3;
   min-width: 0;
   border-radius: 0;
-  box-shadow: none;
+  box-shadow: var(--elevation-0);
 }
 [data-layout="sweep"] .cf-toast {
   position: static;
   border-radius: 0;
-  box-shadow: none;
+  box-shadow: var(--elevation-0);
   font: 600 13px/1.4 var(--ff);
   padding: 12px;
   overflow-wrap: break-word;
@@ -1634,5 +1683,37 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
   }
   50% {
     transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .prototype-shell,
+  .cf-screen {
+    --motion-duration-fast: 0ms;
+    --motion-duration-normal: 0ms;
+    --motion-duration-slow: 0ms;
+    --motion-duration-shimmer: 0ms;
+    --motion-duration-pulse: 0ms;
+    --motion-duration-skeleton: 0ms;
+    --shim: none;
+    --pulse: none;
+    --enter: none;
+    --skelAnim: none;
+    --press: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-name: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cf-cta:active,
+  .cf-btn:active,
+  .cf-chip:active,
+  .cf-tile:active {
+    transform: none !important;
   }
 }
