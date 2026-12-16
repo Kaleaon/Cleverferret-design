@@ -42,6 +42,34 @@ for (const id of Object.keys(CF.PALETTES))
   check(famIds.includes(id), `${id}: not in any family`);
 for (const id of famIds)
   check(!!CF.PALETTES[id], `family lists unknown pack ${id}`);
+for (const [family, ids] of CF.FAMILIES)
+  for (const id of ids) {
+    check(
+      CF.familyOf(id) === family,
+      `${id}: familyOf expected ${family}, got ${CF.familyOf(id)}`
+    );
+    check(
+      CF.palette(id).family === family,
+      `${id}: palette().family expected ${family}, got ${CF.palette(id).family}`
+    );
+  }
+for (const unknown of [
+  "unknown_palette",
+  "",
+  "toString",
+  "constructor",
+  "__proto__",
+  null,
+  undefined,
+  42,
+  {},
+  ["ink"],
+  Object.create(null),
+])
+  check(
+    CF.familyOf(unknown) === "Other",
+    `unknown family lookup should return Other`
+  );
 for (const [id, stops] of Object.entries(CF.METAL))
   check(
     stops.length === 4 && stops.every((h) => HEX.test(h)),
