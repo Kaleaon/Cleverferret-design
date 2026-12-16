@@ -390,6 +390,10 @@
     ],
     ["Accessibility", ["eink", "contrast"]],
   ];
+  const FAMILY_MAP = Object.create(null);
+  for (const [family, ids] of FAMILIES) {
+    for (const id of ids) FAMILY_MAP[id] = family;
+  }
   // Metal brush stops [shadow, base, highlight, shimmer]. CFTokens.kt verbatim where the pack exists there.
   const METAL = {
     navy: ["#7A5B1E", "#D4AF37", "#FFE680", "#FFFCE0"],
@@ -2046,7 +2050,7 @@
   }
   const px = (v) => (v === 999 ? "999px" : v + "px");
   const familyOf = (id) =>
-    (FAMILIES.find((f) => f[1].includes(id)) || ["Other"])[0];
+    (typeof id === "string" && FAMILY_MAP[id]) || "Other";
   const cache = {};
   const resolveCache = Object.create(null);
 
@@ -2444,6 +2448,7 @@
     ROLE_NAMES,
     PALETTES,
     FAMILIES,
+    familyOf,
     METAL,
     CLAMPS,
     STATUS,
