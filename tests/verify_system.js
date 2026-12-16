@@ -42,6 +42,34 @@ for (const id of Object.keys(CF.PALETTES))
   check(famIds.includes(id), `${id}: not in any family`);
 for (const id of famIds)
   check(!!CF.PALETTES[id], `family lists unknown pack ${id}`);
+for (const [family, ids] of CF.FAMILIES)
+  for (const id of ids) {
+    check(
+      CF.familyOf(id) === family,
+      `${id}: familyOf expected ${family}, got ${CF.familyOf(id)}`
+    );
+    check(
+      CF.palette(id).family === family,
+      `${id}: palette().family expected ${family}, got ${CF.palette(id).family}`
+    );
+  }
+for (const unknown of [
+  "unknown_palette",
+  "",
+  "toString",
+  "constructor",
+  "__proto__",
+  null,
+  undefined,
+  42,
+  {},
+  ["ink"],
+  Object.create(null),
+])
+  check(
+    CF.familyOf(unknown) === "Other",
+    `unknown family lookup should return Other`
+  );
 for (const [id, stops] of Object.entries(CF.METAL))
   check(
     stops.length === 4 && stops.every((h) => HEX.test(h)),
@@ -83,6 +111,54 @@ for (const [id, e] of Object.entries(CF.EFFECTS))
     `effect ${id}: needs 6 slots`
   );
 
+// Elevation and z-index foundations
+const ELEVATION_KEYS = [
+  "elevation-0",
+  "elevation-1",
+  "elevation-2",
+  "elevation-3",
+  "elevation-4",
+  "elevation-5",
+];
+const Z_INDEX_KEYS = [
+  "base",
+  "card",
+  "window",
+  "dock",
+  "taskbar",
+  "header",
+  "dropdown",
+  "overlay",
+  "toast",
+  "modal",
+  "popover",
+  "tooltip",
+];
+check(
+  CF.ELEVATION &&
+    ELEVATION_KEYS.every(
+      (k) => typeof CF.ELEVATION[k] === "string" && CF.ELEVATION[k].length > 0
+    ) &&
+    CF.ELEVATION["elevation-0"] === "none",
+  "ELEVATION must define elevation-0 ('none') through elevation-5 shadow strings"
+);
+check(
+  CF.Z_INDEX &&
+    Z_INDEX_KEYS.every(
+      (k) =>
+        typeof CF.Z_INDEX[k] === "number" && Number.isInteger(CF.Z_INDEX[k])
+    ),
+  "Z_INDEX must define integer values for base through tooltip"
+);
+for (let i = 1; i < Z_INDEX_KEYS.length; i++) {
+  const prev = Z_INDEX_KEYS[i - 1],
+    curr = Z_INDEX_KEYS[i];
+  check(
+    CF.Z_INDEX[curr] > CF.Z_INDEX[prev],
+    `Z_INDEX.${curr} (${CF.Z_INDEX[curr]}) must exceed Z_INDEX.${prev} (${CF.Z_INDEX[prev]})`
+  );
+}
+
 // Every combination resolves to a complete set of CSS variables
 for (const layout of Object.keys(CF.LAYOUTS))
   for (const palette of Object.keys(CF.PALETTES))
@@ -104,12 +180,105 @@ for (const layout of Object.keys(CF.LAYOUTS))
           .map((b) => b[0])
           .join(", ")}`
       );
+      const missingElevation = ELEVATION_KEYS.filter(
+        (k) =>
+          typeof R.vars["--" + k] !== "string" || R.vars["--" + k].length === 0
+      );
+      check(
+        missingElevation.length === 0,
+        `${layout}/${palette}/${effect}: missing elevation vars ${missingElevation.join(
+          ", "
+        )}`
+      );
+      const missingZ = Z_INDEX_KEYS.filter(
+        (k) =>
+          typeof R.vars["--z-" + k] !== "string" ||
+          !/^\d+$/.test(R.vars["--z-" + k])
+      );
+      check(
+        missingZ.length === 0,
+        `${layout}/${palette}/${effect}: missing z-index vars ${missingZ.join(
+          ", "
+        )}`
+      );
       if (CF.CLAMPS[palette] && CF.CLAMPS[palette].effect)
         check(
           R.T.effect === CF.CLAMPS[palette].effect,
           `${palette} should lock effect`
         );
+      if (CF.CLAMPS[palette] && CF.CLAMPS[palette].motion)
+        check(
+          R.T.motion === CF.CLAMPS[palette].motion,
+          `${palette} should lock motion`
+        );
     }
+
+// DTCG motion tokens, standard easing coordinates, and reduced-motion resolution
+const REQUIRED_EASINGS = [
+  "linear",
+  "ease",
+  "ease-in",
+  "ease-out",
+  "ease-in-out",
+  "emphasized",
+];
+for (const easingName of REQUIRED_EASINGS) {
+  const coords = CF.MOTION_EASING_COORDINATES[easingName];
+  check(
+    Array.isArray(coords) &&
+      coords.length === 4 &&
+      coords.every((n) => typeof n === "number" && Number.isFinite(n)),
+    `motion easing ${easingName}: expected 4 finite cubic-bezier coordinates`
+  );
+}
+const fullMotion = CF.resolve(
+  { layout: "compose", palette: "navy", effect: "architect", motion: "system" },
+  { reduced: false }
+);
+const reducedMotion = CF.resolve(
+  { layout: "compose", palette: "navy", effect: "architect", motion: "system" },
+  { reduced: true }
+);
+const einkMotion = CF.resolve(
+  { layout: "compose", palette: "eink", effect: "architect", motion: "on" },
+  { reduced: false }
+);
+check(
+  fullMotion.vars["--motion-duration-fast"] === "100ms" &&
+    fullMotion.vars["--motion-duration-normal"] === "200ms" &&
+    fullMotion.vars["--motion-duration-slow"] === "320ms",
+  "resolve() full-motion should emit --motion-duration-fast/normal/slow"
+);
+check(
+  fullMotion.vars["--motion-easing-emphasized"] ===
+    "cubic-bezier(0.2, 0, 0, 1)" &&
+    fullMotion.vars["--motion-easing-linear"] === "cubic-bezier(0, 0, 1, 1)",
+  "resolve() should emit --motion-easing-* custom properties"
+);
+check(
+  fullMotion.vars["--enter"].includes("cfIn") &&
+    fullMotion.vars["--pulse"].includes("cfPulse") &&
+    fullMotion.vars["--shim"].includes("cfShimmer"),
+  "resolve() full-motion should retain cfIn, cfPulse, and cfShimmer keyframes"
+);
+check(
+  reducedMotion.vars["--motion-duration-fast"] === "0ms" &&
+    reducedMotion.vars["--motion-duration-normal"] === "0ms" &&
+    reducedMotion.vars["--motion-duration-slow"] === "0ms" &&
+    reducedMotion.vars["--enter"] === "none" &&
+    reducedMotion.vars["--pulse"] === "none" &&
+    reducedMotion.vars["--shim"] === "none" &&
+    reducedMotion.vars["--press"] === "none",
+  "resolve() with reduced: true should clamp durations to 0ms and disable animations/press"
+);
+check(
+  !einkMotion.motionOn &&
+    einkMotion.vars["--motion-duration-normal"] === "0ms" &&
+    einkMotion.vars["--enter"] === "none" &&
+    einkMotion.vars["--pulse"] === "none" &&
+    einkMotion.motionTokens.duration.$value === "0ms",
+  "eink palette must lock motion to off even when motion: on is requested"
+);
 
 // Screens: registry, app template and logic agree
 const app = docs("app.dc.html");
@@ -244,10 +413,7 @@ for (const f of ["app.dc.html", "theme-system.dc.html"]) {
     html.includes("CF.onReducedMotionChange"),
     `${f}: does not subscribe to CF.onReducedMotionChange`
   );
-  check(
-    html.includes("cf-anim-off"),
-    `${f}: does not toggle cf-anim-off`
-  );
+  check(html.includes("cf-anim-off"), `${f}: does not toggle cf-anim-off`);
 }
 {
   const vm = require("vm");
@@ -302,6 +468,15 @@ for (const f of ["app.dc.html", "theme-system.dc.html"]) {
     "cf-system.js: unsubscribed listener should not receive further events"
   );
 }
+
+// Stylesheet layering rules must use --z-* tokens instead of hardcoded numbers
+const hardcodedZ = uiCss.match(/z-index\s*:\s*-?\d+/gi) || [];
+check(
+  hardcodedZ.length === 0,
+  `cf-ui.css: hardcoded numeric z-index declarations remain (${hardcodedZ.join(
+    ", "
+  )})`
+);
 
 console.log(`System checks: ${checks} · failures: ${failures}`);
 if (failures) process.exit(1);

@@ -255,24 +255,31 @@ async function getPlaywrightBrowser() {
     ],
   };
 
-  if (process.env.CHROMIUM_PATH)
-    launchOpts.executablePath = process.env.CHROMIUM_PATH;
+  if (process.env.CHROMIUM_PATH) {
+    return await playwright.chromium.launch({
+      ...launchOpts,
+      executablePath: process.env.CHROMIUM_PATH,
+    });
+  }
   try {
-    return await playwright.chromium.launch(launchOpts);
+    return await playwright.chromium.launch({
+      ...launchOpts,
+      channel: "chromium",
+    });
   } catch (error) {
     if (
-      process.env.CHROMIUM_PATH ||
       !fallbackPath ||
-      !error.message.includes("Executable doesn")
-    )
+      (!error.message.includes("Executable doesn") &&
+        !error.message.includes("Unsupported"))
+    ) {
       throw error;
+    }
     try {
       return await playwright.chromium.launch({
         ...launchOpts,
         executablePath: fallbackPath,
       });
     } catch (err) {
-      delete launchOpts.executablePath;
       return await playwright.chromium.launch(launchOpts);
     }
   }
@@ -292,6 +299,7 @@ async function taskUnitTests() {
   const designChecks = [
     "tests/verify_contrast.js",
     "tests/verify_system.js",
+    "tests/verify_motion.mjs",
     "tests/verify_layout_contract.js",
     "tests/verify_images.mjs",
     "tests/verify_layouts.mjs",
@@ -464,8 +472,7 @@ function loadLocalFontCss() {
 
 async function setupDeterministicRoutes(page, reactAssets, fontCss) {
   await page.route(
-    (url) =>
-      !url.href.includes("127.0.0.1") && !url.href.includes("localhost"),
+    (url) => !url.href.includes("127.0.0.1") && !url.href.includes("localhost"),
     (route) => {
       const url = route.request().url();
       if (reactAssets.has(url)) {
@@ -486,6 +493,91 @@ async function setupDeterministicRoutes(page, reactAssets, fontCss) {
       return route.fulfill({ status: 200, body: "" });
     }
   );
+}
+
+async function waitForEmbeddedFrames(page, queryStr) {
+  const params = new URLSearchParams((queryStr || "").replace(/^\?/, ""));
+  const expectedLayout = params.get("layout");
+  const expectedPalette = params.get("palette");
+  const expectedEffect = params.get("effect");
+
+  try {
+    await page.waitForFunction(
+      ({ expectedLayout, expectedPalette, expectedEffect }) => {
+        const frames = Array.from(
+          document.querySelectorAll("iframe[data-cf-embed]")
+        );
+        if (frames.length === 0) return true;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const visible = frames.filter((f) => {
+          const r = f.getBoundingClientRect();
+          return (
+            r.width > 0 &&
+            r.height > 0 &&
+            r.right > 0 &&
+            r.left < vw &&
+            r.bottom > 0 &&
+            r.top < vh
+          );
+        });
+        if (visible.length === 0) return true;
+        return visible.every((f) => {
+          try {
+            const w = f.contentWindow;
+            const d = f.contentDocument;
+            if (!w || !d || d.readyState !== "complete") return false;
+            if (!d.querySelector(".cf-screen")) return false;
+            const app = w.__app;
+            if (!app || !app.state || !app.state.theme) return false;
+            if (expectedLayout && app.state.theme.layout !== expectedLayout) {
+              return false;
+            }
+            if (
+              expectedPalette &&
+              app.state.theme.palette !== expectedPalette
+            ) {
+              return false;
+            }
+            if (expectedEffect && app.state.theme.effect !== expectedEffect) {
+              return false;
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        });
+      },
+      { expectedLayout, expectedPalette, expectedEffect },
+      { timeout: 10000 }
+    );
+    await page.evaluate(async () => {
+      const frames = Array.from(
+        document.querySelectorAll("iframe[data-cf-embed]")
+      );
+      await Promise.all(
+        frames.map(async (f) => {
+          try {
+            if (f.contentDocument?.fonts?.ready) {
+              await f.contentDocument.fonts.ready;
+            }
+            if (f.contentWindow?.requestAnimationFrame) {
+              await new Promise((resolve) =>
+                f.contentWindow.requestAnimationFrame(() =>
+                  f.contentWindow.requestAnimationFrame(resolve)
+                )
+              );
+            }
+          } catch (_) {}
+        })
+      );
+    });
+  } catch (err) {
+    log(
+      `Timed out waiting for embedded iframes to finish theme sync: ${err.message}`,
+      "warn"
+    );
+  }
 }
 
 function loadContrastAllowlist() {
@@ -520,7 +612,11 @@ async function taskA11yAudit() {
   const rootIndex = path.join(cwd, "index.html");
 
   const targets = [];
-  if (fs.existsSync(docsIndex) || fs.existsSync(docsApp) || fs.existsSync(docsThemeSystem)) {
+  if (
+    fs.existsSync(docsIndex) ||
+    fs.existsSync(docsApp) ||
+    fs.existsSync(docsThemeSystem)
+  ) {
     const requiredDocs = [
       {
         surface: "docs/index.html",
@@ -532,9 +628,18 @@ async function taskA11yAudit() {
         surface: "docs/app.dc.html",
         file: docsApp,
         themes: [
-          { id: "dark-navy", query: "?layout=compose&palette=navy&effect=flat&motion=off" },
-          { id: "light-paper", query: "?layout=press&palette=paper&effect=flat&motion=off" },
-          { id: "high-contrast", query: "?layout=compose&palette=contrast&effect=flat&motion=off" },
+          {
+            id: "dark-navy",
+            query: "?layout=compose&palette=navy&effect=flat&motion=off",
+          },
+          {
+            id: "light-paper",
+            query: "?layout=press&palette=paper&effect=flat&motion=off",
+          },
+          {
+            id: "high-contrast",
+            query: "?layout=compose&palette=contrast&effect=flat&motion=off",
+          },
         ],
         waitSelector: ".cf-screen",
       },
@@ -542,9 +647,18 @@ async function taskA11yAudit() {
         surface: "docs/theme-system.dc.html",
         file: docsThemeSystem,
         themes: [
-          { id: "dark-navy", query: "?layout=compose&palette=navy&effect=flat&motion=off" },
-          { id: "light-paper", query: "?layout=press&palette=paper&effect=flat&motion=off" },
-          { id: "high-contrast", query: "?layout=compose&palette=contrast&effect=flat&motion=off" },
+          {
+            id: "dark-navy",
+            query: "?layout=compose&palette=navy&effect=flat&motion=off",
+          },
+          {
+            id: "light-paper",
+            query: "?layout=press&palette=paper&effect=flat&motion=off",
+          },
+          {
+            id: "high-contrast",
+            query: "?layout=compose&palette=contrast&effect=flat&motion=off",
+          },
         ],
         waitSelector: "#layouts",
       },
@@ -643,6 +757,7 @@ async function taskA11yAudit() {
               .waitFor({ timeout: 8000 });
           } catch (_) {}
         }
+        await waitForEmbeddedFrames(page, theme.query);
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
 
@@ -682,7 +797,9 @@ async function taskA11yAudit() {
           }
 
           function formatRgb(c) {
-            return `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`;
+            return `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(
+              c.b
+            )})`;
           }
 
           function getElementSelector(el) {
@@ -832,7 +949,9 @@ async function taskA11yAudit() {
                 selector: getElementSelector(el),
                 element: el.tagName.toLowerCase(),
                 snippet: el.outerHTML.slice(0, 80),
-                message: `Interactive element <${el.tagName.toLowerCase()}> (${getElementSelector(el)}) lacks accessible name`,
+                message: `Interactive element <${el.tagName.toLowerCase()}> (${getElementSelector(
+                  el
+                )}) lacks accessible name`,
               });
             }
 
@@ -842,7 +961,9 @@ async function taskA11yAudit() {
                 type: "aria-invalid-tabindex",
                 selector: getElementSelector(el),
                 element: el.tagName.toLowerCase(),
-                message: `Element (${getElementSelector(el)}) has invalid negative tabindex "${tabIndex}"`,
+                message: `Element (${getElementSelector(
+                  el
+                )}) has invalid negative tabindex "${tabIndex}"`,
               });
             }
           }
@@ -944,11 +1065,15 @@ async function taskA11yAudit() {
 
     if (allAriaIssues.length > 0) {
       log(`Found ${allAriaIssues.length} ARIA compliance error(s):`, "error");
-      allAriaIssues.slice(0, 20).forEach((i) =>
-        console.error(
-          `  - [${i.surface} | ${i.theme}] ${i.message} (snippet: ${i.snippet || "n/a"})`
-        )
-      );
+      allAriaIssues
+        .slice(0, 20)
+        .forEach((i) =>
+          console.error(
+            `  - [${i.surface} | ${i.theme}] ${i.message} (snippet: ${
+              i.snippet || "n/a"
+            })`
+          )
+        );
     }
 
     if (allContrastIssues.length > 0) {
@@ -956,9 +1081,11 @@ async function taskA11yAudit() {
         `Found ${allContrastIssues.length} blocking live DOM contrast failure(s):`,
         "error"
       );
-      allContrastIssues.slice(0, 20).forEach((i) =>
-        console.error(`  - [${i.surface} | ${i.theme}] ${i.message}`)
-      );
+      allContrastIssues
+        .slice(0, 20)
+        .forEach((i) =>
+          console.error(`  - [${i.surface} | ${i.theme}] ${i.message}`)
+        );
     }
 
     if (allAriaIssues.length === 0 && allContrastIssues.length === 0) {
@@ -1022,7 +1149,11 @@ async function taskVisualSuite() {
   const rootIndex = path.join(cwd, "index.html");
 
   const scenarios = [];
-  if (fs.existsSync(docsIndex) || fs.existsSync(docsApp) || fs.existsSync(docsThemeSystem)) {
+  if (
+    fs.existsSync(docsIndex) ||
+    fs.existsSync(docsApp) ||
+    fs.existsSync(docsThemeSystem)
+  ) {
     const requiredScenarios = [
       {
         id: "index_default",
@@ -1164,6 +1295,7 @@ async function taskVisualSuite() {
               .waitFor({ timeout: 8000 });
           } catch (_) {}
         }
+        await waitForEmbeddedFrames(page, sc.query);
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
 
@@ -1183,7 +1315,10 @@ async function taskVisualSuite() {
           );
           const diffDir = path.join(cwd, "docs/screenshots/diffs");
           fs.mkdirSync(diffDir, { recursive: true });
-          const actualFile = path.join(diffDir, `${vp.name}_${sc.id}_actual.png`);
+          const actualFile = path.join(
+            diffDir,
+            `${vp.name}_${sc.id}_actual.png`
+          );
           fs.writeFileSync(actualFile, currentBuf);
         } else {
           const baselineBuf = fs.readFileSync(baselineFile);

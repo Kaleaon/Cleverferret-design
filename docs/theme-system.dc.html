@@ -525,6 +525,9 @@
       </helmet>
 
       <div class="{{ shellClass }}">
+        <a class="cf-skip-link" href="#theme-spec-main"
+          >Skip to theme specification</a
+        >
         <aside class="ts-side" aria-label="Theme controls">
           <div style="display: flex; flex-direction: column; gap: 8px">
             <a class="ts-back" href="index.html">Design system</a>
@@ -667,7 +670,7 @@
           </fieldset>
         </aside>
 
-        <main class="ts-main">
+        <main id="theme-spec-main" class="ts-main" tabindex="-1">
           <header
             style="
               display: flex;
@@ -691,6 +694,7 @@
               <b>library-management patterns</b> cover matching, repairing,
               filing and tagging.
             </p>
+            <a class="cf-skip-link" href="#preview">Skip table of contents</a>
             <nav class="ts-toc" aria-label="Sections">
               <a href="#preview">Live preview</a
               ><a href="#foundations">Foundations</a
@@ -704,7 +708,12 @@
             </nav>
           </header>
 
-          <section id="preview" class="ts-sec" aria-labelledby="h-preview">
+          <section
+            id="preview"
+            class="ts-sec"
+            tabindex="-1"
+            aria-labelledby="h-preview"
+          >
             <header>
               <div
                 style="

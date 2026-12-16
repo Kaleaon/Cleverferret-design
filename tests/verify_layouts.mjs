@@ -213,6 +213,36 @@ try {
     }
 
     await openOnPage(design);
+    const tokenCheck = await page.locator(".phone-frame").evaluate((frame) => {
+      const cs = getComputedStyle(frame);
+      const elev0 = cs.getPropertyValue("--elevation-0").trim();
+      const elev3 = cs.getPropertyValue("--elevation-3").trim();
+      const zDock = Number(cs.getPropertyValue("--z-dock").trim());
+      const zHeader = Number(cs.getPropertyValue("--z-header").trim());
+      const zToast = Number(cs.getPropertyValue("--z-toast").trim());
+      const zModal = Number(cs.getPropertyValue("--z-modal").trim());
+      const mini = frame.querySelector(".cf-mini");
+      const miniZ = mini ? Number(getComputedStyle(mini).zIndex) : null;
+      return { elev0, elev3, zDock, zHeader, zToast, zModal, miniZ };
+    });
+    assert.equal(tokenCheck.elev0, "none", `${design[0]} --elevation-0`);
+    assert.ok(
+      tokenCheck.elev3.includes("rgba(0, 0, 0, 0.15)"),
+      `${design[0]} --elevation-3`
+    );
+    assert.ok(
+      tokenCheck.zDock < tokenCheck.zHeader &&
+        tokenCheck.zHeader < tokenCheck.zToast &&
+        tokenCheck.zToast < tokenCheck.zModal,
+      `${design[0]} z-index token ordering`
+    );
+    if (design[0] !== "sweep" && tokenCheck.miniZ !== null) {
+      assert.equal(
+        tokenCheck.miniZ,
+        tokenCheck.zDock,
+        `${design[0]} mini player uses --z-dock`
+      );
+    }
     // Adaptive layouts must respond to a resize without a reload.
     await page.setViewportSize({ width: 960, height: 780 });
     const adaptive = ["compose", "terminal", "glass", "press"].includes(

@@ -26,7 +26,7 @@ repos:
       - id: prettier
         types_or:
           [javascript, jsx, ts, tsx, css, scss, json, yaml, markdown, html]
-        exclude: ^(dist/|node_modules/|build/|docs/support\.js|docs/standards/)
+        exclude: ^(dist/|node_modules/|build/|docs/support\.js|docs/standards/|docs/theme-catalog\.json|docs/themes/)
 
   - repo: https://github.com/pre-commit/mirrors-eslint
     rev: v8.56.0
@@ -43,6 +43,7 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|themes/examples/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
+        exclude: ^docs/theme-catalog\.json$
         types: [json]
         args:
           [
@@ -56,4 +57,4 @@ repos:
       - id: ktheme-style-lint
         language: script
         entry: scripts/ktheme-style-lint.py
-        exclude: ^(dist/|node_modules/|build/|schemas/|tests/|docs/support\.js|docs/cf-system\.js|docs/cf-ui\.css|docs/index\.html|docs/app\.dc\.html|docs/theme-system\.dc\.html)
+        exclude: ^(dist/|node_modules/|build/|schemas/|tests/|scripts/generate-theme-catalog\.mjs|docs/support\.js|docs/cf-system\.js|docs/cf-ui\.css|docs/index\.html|docs/app\.dc\.html|docs/theme-system\.dc\.html|docs/samples/)

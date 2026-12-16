@@ -34,5 +34,41 @@
     "onError": "#000000",
     "errorContainer": "#4D0F1F",
     "onErrorContainer": "#FFFFFF"
+  },
+  "motion": {
+    "$description": "CleverFerret Metro Magenta DTCG motion token group",
+    "duration": {
+      "$type": "duration",
+      "$value": "200ms",
+      "$description": "Default screen enter, sheet, and chip animation duration"
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.05,
+        0.7,
+        0.1,
+        1
+      ],
+      "$description": "Default decelerate entrance easing curve"
+    },
+    "reducedMotion": {
+      "$description": "WCAG 2.3.3 reduced-motion token overrides",
+      "duration": {
+        "$type": "duration",
+        "$value": "0ms",
+        "$description": "Instantaneous duration when reduced motion is active"
+      },
+      "easing": {
+        "$type": "cubicBezier",
+        "$value": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "$description": "Linear easing fallback for reduced motion"
+      }
+    }
   }
 }
