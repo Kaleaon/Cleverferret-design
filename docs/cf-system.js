@@ -850,6 +850,86 @@
     ["radius.xl", 16],
     ["radius.full", 999],
   ];
+  const MOTION_EASING_COORDINATES = {
+    linear: [0.0, 0.0, 1.0, 1.0],
+    ease: [0.25, 0.1, 0.25, 1.0],
+    "ease-in": [0.42, 0.0, 1.0, 1.0],
+    "ease-out": [0.0, 0.0, 0.58, 1.0],
+    "ease-in-out": [0.42, 0.0, 0.58, 1.0],
+    emphasized: [0.2, 0.0, 0.0, 1.0],
+    standard: [0.2, 0.0, 0.0, 1.0],
+    decelerate: [0.05, 0.7, 0.1, 1.0],
+  };
+  const formatCubicBezier = (coords) =>
+    `cubic-bezier(${coords[0]}, ${coords[1]}, ${coords[2]}, ${coords[3]})`;
+  const MOTION_TOKENS = {
+    $description: "CleverFerret W3C DTCG motion token group",
+    duration: {
+      $type: "duration",
+      $value: "200ms",
+      $description: "Default screen enter, sheet, and chip animation duration",
+    },
+    easing: {
+      $type: "cubicBezier",
+      $value: MOTION_EASING_COORDINATES.decelerate,
+      $description: "Default decelerate entrance easing curve",
+    },
+    reducedMotion: {
+      $description: "WCAG 2.3.3 reduced-motion token overrides",
+      duration: {
+        $type: "duration",
+        $value: "0ms",
+        $description: "Instantaneous duration when reduced motion is active",
+      },
+      easing: {
+        $type: "cubicBezier",
+        $value: MOTION_EASING_COORDINATES.linear,
+        $description: "Linear easing fallback for reduced motion",
+      },
+    },
+    durations: {
+      fast: {
+        $type: "duration",
+        $value: "100ms",
+        $description: "Press feedback, toggles",
+      },
+      normal: {
+        $type: "duration",
+        $value: "200ms",
+        $description: "Screen enter, sheet, chip",
+      },
+      slow: {
+        $type: "duration",
+        $value: "320ms",
+        $description: "Large surfaces, onboarding steps",
+      },
+      shimmer: {
+        $type: "duration",
+        $value: "2800ms",
+        $description: "Metal sweep (Shimmer, Architect)",
+      },
+      pulse: {
+        $type: "duration",
+        $value: "2400ms",
+        $description: "Crystal pulse (Architect, Prism)",
+      },
+      skeleton: {
+        $type: "duration",
+        $value: "1400ms",
+        $description: "Skeleton loading sweep",
+      },
+    },
+    easings: Object.fromEntries(
+      Object.entries(MOTION_EASING_COORDINATES).map(([name, coords]) => [
+        name,
+        {
+          $type: "cubicBezier",
+          $value: coords,
+          $description: `Standard ${name} cubic-bezier easing curve`,
+        },
+      ])
+    ),
+  };
   const MOTION = {
     durations: [
       ["fast", 100, "Press feedback, toggles"],
@@ -857,14 +937,54 @@
       ["slow", 320, "Large surfaces, onboarding steps"],
     ],
     easing: [
-      ["standard", "cubic-bezier(.2,0,0,1)"],
-      ["decelerate", "cubic-bezier(.05,.7,.1,1)"],
+      ["standard", formatCubicBezier(MOTION_EASING_COORDINATES.standard)],
+      ["decelerate", formatCubicBezier(MOTION_EASING_COORDINATES.decelerate)],
     ],
+    easings: MOTION_EASING_COORDINATES,
+    tokens: MOTION_TOKENS,
     loops: [
       ["shimmer", 2800, "Metal sweep (Shimmer, Architect)"],
       ["pulse", 2400, "Crystal pulse (Architect, Prism)"],
     ],
   };
+  function motionTokenGroup(theme, opts) {
+    const T = effectiveTheme(theme);
+    const reduced =
+      opts && typeof opts.reduced === "boolean" ? opts.reduced : false;
+    const motionOn = T.motion === "on" || (T.motion === "system" && !reduced);
+    return {
+      $description: `CleverFerret ${
+        PALETTES[T.palette][0]
+      } DTCG motion token group`,
+      duration: {
+        $type: "duration",
+        $value: motionOn ? MOTION_TOKENS.duration.$value : "0ms",
+        $description: motionOn
+          ? MOTION_TOKENS.duration.$description
+          : "Motion disabled by palette clamp or reduced-motion setting",
+      },
+      easing: {
+        $type: "cubicBezier",
+        $value: motionOn
+          ? [...MOTION_EASING_COORDINATES.decelerate]
+          : [...MOTION_EASING_COORDINATES.linear],
+        $description: MOTION_TOKENS.easing.$description,
+      },
+      reducedMotion: {
+        $description: MOTION_TOKENS.reducedMotion.$description,
+        duration: {
+          $type: "duration",
+          $value: "0ms",
+          $description: MOTION_TOKENS.reducedMotion.duration.$description,
+        },
+        easing: {
+          $type: "cubicBezier",
+          $value: [...MOTION_EASING_COORDINATES.linear],
+          $description: MOTION_TOKENS.reducedMotion.easing.$description,
+        },
+      },
+    };
+  }
   const CONTRAST = {
     body: 4.5,
     large: 3.0,
@@ -2181,7 +2301,11 @@
     const reduced =
       opts.reduced != null ? Boolean(opts.reduced) : prefersReducedMotion();
     const readerKey = opts.reader || "sepia";
-    const cacheKey = `${T.layout}|${T.palette}|${T.effect}|${T.motion}|${enforce ? 1 : 0}|${reduced ? 1 : 0}|${readerKey}|${requested.layout}|${requested.palette}|${requested.effect}|${requested.motion}`;
+    const cacheKey = `${T.layout}|${T.palette}|${T.effect}|${T.motion}|${
+      enforce ? 1 : 0
+    }|${reduced ? 1 : 0}|${readerKey}|${requested.layout}|${
+      requested.palette
+    }|${requested.effect}|${requested.motion}`;
     if (resolveCache[cacheKey]) return resolveCache[cacheKey];
 
     const L = LAYOUTS[T.layout],
@@ -2280,6 +2404,29 @@
 
     const R = P.reader[readerKey];
     const priText = contrast.ensure(c.pri, readingSurfaces, 4.5);
+    const motionTokens = motionTokenGroup(T, { reduced });
+    const motionDurations = {
+      fast: motionOn ? MOTION_TOKENS.durations.fast.$value : "0ms",
+      normal: motionOn ? MOTION_TOKENS.durations.normal.$value : "0ms",
+      slow: motionOn ? MOTION_TOKENS.durations.slow.$value : "0ms",
+      shimmer: motionOn ? MOTION_TOKENS.durations.shimmer.$value : "0ms",
+      pulse: motionOn ? MOTION_TOKENS.durations.pulse.$value : "0ms",
+      skeleton: motionOn ? MOTION_TOKENS.durations.skeleton.$value : "0ms",
+      reduced: MOTION_TOKENS.reducedMotion.duration.$value,
+    };
+    const motionEasings = {
+      linear: formatCubicBezier(MOTION_EASING_COORDINATES.linear),
+      ease: formatCubicBezier(MOTION_EASING_COORDINATES.ease),
+      "ease-in": formatCubicBezier(MOTION_EASING_COORDINATES["ease-in"]),
+      "ease-out": formatCubicBezier(MOTION_EASING_COORDINATES["ease-out"]),
+      "ease-in-out": formatCubicBezier(
+        MOTION_EASING_COORDINATES["ease-in-out"]
+      ),
+      emphasized: formatCubicBezier(MOTION_EASING_COORDINATES.emphasized),
+      standard: formatCubicBezier(MOTION_EASING_COORDINATES.standard),
+      decelerate: formatCubicBezier(MOTION_EASING_COORDINATES.decelerate),
+      reduced: formatCubicBezier(MOTION_EASING_COORDINATES.linear),
+    };
     const vars = {
       "--bg": c.bg,
       "--surf": c.surf,
@@ -2306,13 +2453,37 @@
       "--ctafg": ctafg,
       "--ctash": E.glow ? `0 0 18px ${glowC}` : "none",
       "--wglow": E.glow ? `drop-shadow(0 0 6px ${rgba(c.pri, 0.6)})` : "none",
+      "--motion-duration-fast": motionDurations.fast,
+      "--motion-duration-normal": motionDurations.normal,
+      "--motion-duration-slow": motionDurations.slow,
+      "--motion-duration-shimmer": motionDurations.shimmer,
+      "--motion-duration-pulse": motionDurations.pulse,
+      "--motion-duration-skeleton": motionDurations.skeleton,
+      "--motion-duration-reduced": motionDurations.reduced,
+      "--motion-easing-linear": motionEasings.linear,
+      "--motion-easing-ease": motionEasings.ease,
+      "--motion-easing-ease-in": motionEasings["ease-in"],
+      "--motion-easing-ease-out": motionEasings["ease-out"],
+      "--motion-easing-ease-in-out": motionEasings["ease-in-out"],
+      "--motion-easing-emphasized": motionEasings.emphasized,
+      "--motion-easing-standard": motionEasings.standard,
+      "--motion-easing-decelerate": motionEasings.decelerate,
+      "--motion-easing-reduced": motionEasings.reduced,
       "--shim":
-        motionOn && E.shimmer ? "cfShimmer 2.8s linear infinite" : "none",
+        motionOn && E.shimmer
+          ? `cfShimmer ${motionDurations.shimmer} ${motionEasings.linear} infinite`
+          : "none",
       "--shimo": E.shimmer ? 1 : 0,
       "--pulse":
-        motionOn && E.pulse ? "cfPulse 2.4s ease-in-out infinite" : "none",
-      "--enter": motionOn ? "cfIn .2s cubic-bezier(.05,.7,.1,1)" : "none",
-      "--skelAnim": motionOn ? "cfSkel 1.4s ease-in-out infinite" : "none",
+        motionOn && E.pulse
+          ? `cfPulse ${motionDurations.pulse} ${motionEasings["ease-in-out"]} infinite`
+          : "none",
+      "--enter": motionOn
+        ? `cfIn ${motionDurations.normal} ${motionEasings.decelerate}`
+        : "none",
+      "--skelAnim": motionOn
+        ? `cfSkel ${motionDurations.skeleton} ${motionEasings["ease-in-out"]} infinite`
+        : "none",
       "--press": motionOn ? "scale(.97)" : "none",
       "--bf": E.glass ? "blur(14px) saturate(180%)" : "none",
       "--ff": L.ff,
@@ -2419,6 +2590,7 @@
       qOnPri,
       bgimg,
       motionOn,
+      motionTokens,
       reduced,
       hair,
       clamped: !!P.clamp,
@@ -2484,6 +2656,10 @@
     GUTTERS,
     RADIUS,
     MOTION,
+    MOTION_EASING_COORDINATES,
+    MOTION_TOKENS,
+    formatCubicBezier,
+    motionTokenGroup,
     CONTRAST,
     ELEVATION,
     Z_INDEX,

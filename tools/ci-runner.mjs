@@ -292,6 +292,7 @@ async function taskUnitTests() {
   const designChecks = [
     "tests/verify_contrast.js",
     "tests/verify_system.js",
+    "tests/verify_motion.mjs",
     "tests/verify_layout_contract.js",
     "tests/verify_images.mjs",
     "tests/verify_layouts.mjs",
@@ -464,8 +465,7 @@ function loadLocalFontCss() {
 
 async function setupDeterministicRoutes(page, reactAssets, fontCss) {
   await page.route(
-    (url) =>
-      !url.href.includes("127.0.0.1") && !url.href.includes("localhost"),
+    (url) => !url.href.includes("127.0.0.1") && !url.href.includes("localhost"),
     (route) => {
       const url = route.request().url();
       if (reactAssets.has(url)) {
@@ -520,7 +520,11 @@ async function taskA11yAudit() {
   const rootIndex = path.join(cwd, "index.html");
 
   const targets = [];
-  if (fs.existsSync(docsIndex) || fs.existsSync(docsApp) || fs.existsSync(docsThemeSystem)) {
+  if (
+    fs.existsSync(docsIndex) ||
+    fs.existsSync(docsApp) ||
+    fs.existsSync(docsThemeSystem)
+  ) {
     const requiredDocs = [
       {
         surface: "docs/index.html",
@@ -532,9 +536,18 @@ async function taskA11yAudit() {
         surface: "docs/app.dc.html",
         file: docsApp,
         themes: [
-          { id: "dark-navy", query: "?layout=compose&palette=navy&effect=flat&motion=off" },
-          { id: "light-paper", query: "?layout=press&palette=paper&effect=flat&motion=off" },
-          { id: "high-contrast", query: "?layout=compose&palette=contrast&effect=flat&motion=off" },
+          {
+            id: "dark-navy",
+            query: "?layout=compose&palette=navy&effect=flat&motion=off",
+          },
+          {
+            id: "light-paper",
+            query: "?layout=press&palette=paper&effect=flat&motion=off",
+          },
+          {
+            id: "high-contrast",
+            query: "?layout=compose&palette=contrast&effect=flat&motion=off",
+          },
         ],
         waitSelector: ".cf-screen",
       },
@@ -542,9 +555,18 @@ async function taskA11yAudit() {
         surface: "docs/theme-system.dc.html",
         file: docsThemeSystem,
         themes: [
-          { id: "dark-navy", query: "?layout=compose&palette=navy&effect=flat&motion=off" },
-          { id: "light-paper", query: "?layout=press&palette=paper&effect=flat&motion=off" },
-          { id: "high-contrast", query: "?layout=compose&palette=contrast&effect=flat&motion=off" },
+          {
+            id: "dark-navy",
+            query: "?layout=compose&palette=navy&effect=flat&motion=off",
+          },
+          {
+            id: "light-paper",
+            query: "?layout=press&palette=paper&effect=flat&motion=off",
+          },
+          {
+            id: "high-contrast",
+            query: "?layout=compose&palette=contrast&effect=flat&motion=off",
+          },
         ],
         waitSelector: "#layouts",
       },
@@ -682,7 +704,9 @@ async function taskA11yAudit() {
           }
 
           function formatRgb(c) {
-            return `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`;
+            return `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(
+              c.b
+            )})`;
           }
 
           function getElementSelector(el) {
@@ -832,7 +856,9 @@ async function taskA11yAudit() {
                 selector: getElementSelector(el),
                 element: el.tagName.toLowerCase(),
                 snippet: el.outerHTML.slice(0, 80),
-                message: `Interactive element <${el.tagName.toLowerCase()}> (${getElementSelector(el)}) lacks accessible name`,
+                message: `Interactive element <${el.tagName.toLowerCase()}> (${getElementSelector(
+                  el
+                )}) lacks accessible name`,
               });
             }
 
@@ -842,7 +868,9 @@ async function taskA11yAudit() {
                 type: "aria-invalid-tabindex",
                 selector: getElementSelector(el),
                 element: el.tagName.toLowerCase(),
-                message: `Element (${getElementSelector(el)}) has invalid negative tabindex "${tabIndex}"`,
+                message: `Element (${getElementSelector(
+                  el
+                )}) has invalid negative tabindex "${tabIndex}"`,
               });
             }
           }
@@ -944,11 +972,15 @@ async function taskA11yAudit() {
 
     if (allAriaIssues.length > 0) {
       log(`Found ${allAriaIssues.length} ARIA compliance error(s):`, "error");
-      allAriaIssues.slice(0, 20).forEach((i) =>
-        console.error(
-          `  - [${i.surface} | ${i.theme}] ${i.message} (snippet: ${i.snippet || "n/a"})`
-        )
-      );
+      allAriaIssues
+        .slice(0, 20)
+        .forEach((i) =>
+          console.error(
+            `  - [${i.surface} | ${i.theme}] ${i.message} (snippet: ${
+              i.snippet || "n/a"
+            })`
+          )
+        );
     }
 
     if (allContrastIssues.length > 0) {
@@ -956,9 +988,11 @@ async function taskA11yAudit() {
         `Found ${allContrastIssues.length} blocking live DOM contrast failure(s):`,
         "error"
       );
-      allContrastIssues.slice(0, 20).forEach((i) =>
-        console.error(`  - [${i.surface} | ${i.theme}] ${i.message}`)
-      );
+      allContrastIssues
+        .slice(0, 20)
+        .forEach((i) =>
+          console.error(`  - [${i.surface} | ${i.theme}] ${i.message}`)
+        );
     }
 
     if (allAriaIssues.length === 0 && allContrastIssues.length === 0) {
@@ -1022,7 +1056,11 @@ async function taskVisualSuite() {
   const rootIndex = path.join(cwd, "index.html");
 
   const scenarios = [];
-  if (fs.existsSync(docsIndex) || fs.existsSync(docsApp) || fs.existsSync(docsThemeSystem)) {
+  if (
+    fs.existsSync(docsIndex) ||
+    fs.existsSync(docsApp) ||
+    fs.existsSync(docsThemeSystem)
+  ) {
     const requiredScenarios = [
       {
         id: "index_default",
@@ -1183,7 +1221,10 @@ async function taskVisualSuite() {
           );
           const diffDir = path.join(cwd, "docs/screenshots/diffs");
           fs.mkdirSync(diffDir, { recursive: true });
-          const actualFile = path.join(diffDir, `${vp.name}_${sc.id}_actual.png`);
+          const actualFile = path.join(
+            diffDir,
+            `${vp.name}_${sc.id}_actual.png`
+          );
           fs.writeFileSync(actualFile, currentBuf);
         } else {
           const baselineBuf = fs.readFileSync(baselineFile);
