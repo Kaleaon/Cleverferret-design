@@ -411,6 +411,9 @@
       </helmet>
 
       <div class="{{ shellClass }}">
+        <a class="cf-skip-link" href="#device-stage"
+          >Skip to interactive prototype</a
+        >
         <sc-if value="{{ !embed }}">
           <aside class="prototype-panel" aria-label="Prototype controls">
             <a class="prototype-back" href="index.html">Design system</a>
@@ -514,7 +517,9 @@
         </sc-if>
 
         <main
+          id="device-stage"
           class="device-stage"
+          tabindex="-1"
           style="{{ vars }}"
           aria-label="CleverFerret phone prototype"
         >
