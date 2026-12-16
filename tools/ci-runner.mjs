@@ -255,24 +255,31 @@ async function getPlaywrightBrowser() {
     ],
   };
 
-  if (process.env.CHROMIUM_PATH)
-    launchOpts.executablePath = process.env.CHROMIUM_PATH;
+  if (process.env.CHROMIUM_PATH) {
+    return await playwright.chromium.launch({
+      ...launchOpts,
+      executablePath: process.env.CHROMIUM_PATH,
+    });
+  }
   try {
-    return await playwright.chromium.launch(launchOpts);
+    return await playwright.chromium.launch({
+      ...launchOpts,
+      channel: "chromium",
+    });
   } catch (error) {
     if (
-      process.env.CHROMIUM_PATH ||
       !fallbackPath ||
-      !error.message.includes("Executable doesn")
-    )
+      (!error.message.includes("Executable doesn") &&
+        !error.message.includes("Unsupported"))
+    ) {
       throw error;
+    }
     try {
       return await playwright.chromium.launch({
         ...launchOpts,
         executablePath: fallbackPath,
       });
     } catch (err) {
-      delete launchOpts.executablePath;
       return await playwright.chromium.launch(launchOpts);
     }
   }
