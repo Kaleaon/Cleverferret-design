@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "Kaleaon/Ktheme packages/tokens/dist/tokens.json",
+  "spatial": {
+    "touchTargetMinMobile": "44px",
+    "touchTargetMinDesktop": "24px",
+    "touchPaddingCompact": "4px",
+    "touchPaddingCoarse": "10px"
+  }
+}

@@ -1025,6 +1025,88 @@
     tooltip: 700,
   };
 
+  // Spatial interaction tokens synchronized with Ktheme packages/tokens/dist/tokens.json
+  const DEFAULT_SPATIAL = Object.freeze({
+    touchTargetMinMobile: "44px",
+    touchTargetMinDesktop: "24px",
+    touchPaddingCompact: "4px",
+    touchPaddingCoarse: "10px",
+  });
+
+  function normalizeSpatialPx(val, fallback) {
+    if (typeof val === "number" && Number.isFinite(val)) return `${val}px`;
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (/^\d+(?:\.\d+)?(?:px|rem|em|dp)$/.test(trimmed)) {
+        return trimmed.endsWith("dp") ? `${trimmed.slice(0, -2)}px` : trimmed;
+      }
+      if (/^\d+(?:\.\d+)?$/.test(trimmed)) return `${trimmed}px`;
+    }
+    return fallback;
+  }
+
+  function resolveSpatialTokens(rawSpatial, base = DEFAULT_SPATIAL) {
+    const src = rawSpatial && typeof rawSpatial === "object" ? rawSpatial : {};
+    const bounds =
+      src.targetBounds && typeof src.targetBounds === "object"
+        ? src.targetBounds
+        : {};
+    const pad =
+      src.padding && typeof src.padding === "object" ? src.padding : {};
+    return {
+      touchTargetMinMobile: normalizeSpatialPx(
+        src.touchTargetMinMobile ?? bounds.minMobile ?? src.minTargetHeight,
+        base.touchTargetMinMobile
+      ),
+      touchTargetMinDesktop: normalizeSpatialPx(
+        src.touchTargetMinDesktop ?? bounds.minDesktop,
+        base.touchTargetMinDesktop
+      ),
+      touchPaddingCompact: normalizeSpatialPx(
+        src.touchPaddingCompact ?? pad.compact,
+        base.touchPaddingCompact
+      ),
+      touchPaddingCoarse: normalizeSpatialPx(
+        src.touchPaddingCoarse ?? pad.coarse,
+        base.touchPaddingCoarse
+      ),
+    };
+  }
+
+  function loadSpatialTokens() {
+    if (typeof require === "function" && typeof __dirname === "string") {
+      try {
+        const fs = require("fs");
+        const path = require("path");
+        const candidates = [
+          path.resolve(
+            __dirname,
+            "../../Ktheme/packages/tokens/dist/tokens.json"
+          ),
+          path.resolve(__dirname, "./standards/spatial.v1.json"),
+        ];
+        for (const candidate of candidates) {
+          if (fs.existsSync(candidate)) {
+            const parsed = JSON.parse(fs.readFileSync(candidate, "utf8"));
+            const block =
+              parsed &&
+              (parsed.spatial || (parsed.tokens && parsed.tokens.spatial));
+            if (block && typeof block === "object") {
+              return Object.freeze(
+                resolveSpatialTokens(block, DEFAULT_SPATIAL)
+              );
+            }
+          }
+        }
+      } catch (_) {
+        // Fall back to synced Ktheme defaults if filesystem read is unavailable
+      }
+    }
+    return DEFAULT_SPATIAL;
+  }
+
+  const SPATIAL = loadSpatialTokens();
+
   // ─── Prototype content ─────────────────────────────────────────────────
   const CATALOG = [
     {
@@ -2305,11 +2387,18 @@
     const reduced =
       opts.reduced != null ? Boolean(opts.reduced) : prefersReducedMotion();
     const readerKey = opts.reader || "sepia";
+    const spatialOverride = opts.spatial || (theme && theme.spatial) || null;
+    const spatial = spatialOverride
+      ? resolveSpatialTokens(spatialOverride, SPATIAL)
+      : SPATIAL;
+    const spatialKey = spatialOverride
+      ? `${spatial.touchTargetMinMobile}|${spatial.touchTargetMinDesktop}|${spatial.touchPaddingCompact}|${spatial.touchPaddingCoarse}`
+      : "";
     const cacheKey = `${T.layout}|${T.palette}|${T.effect}|${T.motion}|${
       enforce ? 1 : 0
     }|${reduced ? 1 : 0}|${readerKey}|${requested.layout}|${
       requested.palette
-    }|${requested.effect}|${requested.motion}`;
+    }|${requested.effect}|${requested.motion}|${spatialKey}`;
     if (resolveCache[cacheKey]) return resolveCache[cacheKey];
 
     const L = LAYOUTS[T.layout],
@@ -2561,6 +2650,10 @@
         T.layout === "terminal"
           ? '"JetBrains Mono",monospace'
           : '"Source Serif 4",Georgia,serif',
+      "--touch-target-min-mobile": spatial.touchTargetMinMobile,
+      "--touch-target-min-desktop": spatial.touchTargetMinDesktop,
+      "--touch-padding-compact": spatial.touchPaddingCompact,
+      "--touch-padding-coarse": spatial.touchPaddingCoarse,
     };
     const status = Object.fromEntries(
       STATUS.map(([k]) => [
@@ -2580,6 +2673,7 @@
       E,
       c,
       status,
+      spatial,
       vars,
       grad,
       metal,
@@ -2666,6 +2760,8 @@
     formatCubicBezier,
     motionTokenGroup,
     CONTRAST,
+    SPATIAL,
+    resolveSpatialTokens,
     ELEVATION,
     Z_INDEX,
     CATALOG,

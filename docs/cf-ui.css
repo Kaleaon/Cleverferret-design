@@ -2,6 +2,12 @@
  * Everything reads theme custom properties produced by CF.resolve() in cf-system.js
  * (--pri, --surf, --metal, --rl …). Wrap a themed region in class="cf-ui" with those
  * properties set inline. Used by app.dc.html and theme-system.dc.html. */
+:where(.cf-ui) {
+  --touch-target-min-mobile: 44px;
+  --touch-target-min-desktop: 24px;
+  --touch-padding-compact: 4px;
+  --touch-padding-coarse: 10px;
+}
 :where(.cf-ui) :is(h1, h2, h3, p, ol, ul, dl) {
   margin: 0;
   padding: 0;
@@ -22,7 +28,7 @@
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-  z-index: 99999;
+  z-index: var(--z-tooltip, 700);
 }
 .cf-skip-link:focus,
 .cf-skip-link:focus-visible {
@@ -46,7 +52,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   outline: 2px solid var(--focus, #ffffff);
   outline-offset: 2px;
-  z-index: 999999;
+  z-index: var(--z-tooltip, 700);
 }
 :where(.cf-ui) button {
   font: inherit;
@@ -470,14 +476,19 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 8px 4px;
+  min-height: max(36px, var(--touch-target-min-desktop, 24px));
+  padding: 8px var(--touch-padding-compact, 4px);
   border-radius: var(--rs);
   font: 600 11px/1 var(--lf);
   letter-spacing: 0.08em;
   text-transform: var(--tt);
   color: var(--ink2);
   white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .cf-seg > button {
+    min-height: var(--touch-target-min-mobile, 44px);
+  }
 }
 .cf-seg > button[aria-pressed="true"],
 .cf-seg > button[aria-selected="true"] {
@@ -1209,7 +1220,7 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
 .cf-switch {
   position: relative;
   width: 40px;
-  height: 24px;
+  height: var(--touch-target-min-desktop, 24px);
   flex: none;
   border-radius: 12px;
   background: var(--track);
@@ -1241,6 +1252,44 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
 }
 .cf-switch.done:after {
   display: none;
+}
+@media (pointer: coarse) {
+  .cf-switch {
+    min-width: var(--touch-target-min-mobile, 44px);
+    min-height: var(--touch-target-min-mobile, 44px);
+    width: var(--touch-target-min-mobile, 44px);
+    height: var(--touch-target-min-mobile, 44px);
+    box-sizing: border-box;
+    background: transparent;
+    box-shadow: none;
+  }
+  .cf-switch:before {
+    content: "";
+    position: absolute;
+    inset: var(--touch-padding-coarse, 10px) 2px;
+    border-radius: 12px;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px var(--outv);
+    transition: background 0.15s;
+    pointer-events: none;
+  }
+  .cf-switch.on {
+    background: transparent;
+  }
+  .cf-switch.on:before {
+    background: var(--pri);
+    box-shadow: none;
+  }
+  .cf-switch.done:before {
+    background: transparent;
+    box-shadow: none;
+  }
+  .cf-switch:after {
+    top: calc(
+      var(--touch-padding-coarse, 10px) + var(--touch-padding-compact, 4px)
+    );
+    left: calc(2px + var(--touch-padding-compact, 4px));
+  }
 }
 .lm-tpl {
   font:

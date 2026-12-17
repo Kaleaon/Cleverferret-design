@@ -301,6 +301,7 @@ async function taskUnitTests() {
     "tests/verify_system.js",
     "tests/verify_motion.mjs",
     "tests/verify_layout_contract.js",
+    "tests/verify_spatial_tokens.js",
     "tests/verify_images.mjs",
     "tests/verify_layouts.mjs",
   ].filter((script) => fs.existsSync(path.join(cwd, script)));
