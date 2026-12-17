@@ -524,7 +524,7 @@
         </style>
       </helmet>
 
-      <div class="ts-shell">
+      <div class="{{ shellClass }}">
         <a class="cf-skip-link" href="#theme-spec-main"
           >Skip to theme specification</a
         >
@@ -3186,7 +3186,7 @@
       const qOf = (t, reader) => `layout=${t.layout}&palette=${t.palette}&effect=${t.effect}&motion=${t.motion}&reader=${reader}`;
 
       class Component extends DCLogic {
-        state = { theme: { ...CF.DEFAULT_THEME }, reader: 'sepia', device: 'phone', enforceWCAG: true, copied: false };
+        state = { theme: { ...CF.DEFAULT_THEME }, reader: 'sepia', device: 'phone', enforceWCAG: true, copied: false, reducedMotion: CF.prefersReducedMotion() };
 
         componentDidMount() {
           const q = new URLSearchParams(location.search);
@@ -3199,8 +3199,9 @@
           // Embedded app screens announce themselves; answer with the current theme.
           this.onMsg = e => { if (e.data && e.data.type === 'cf-embed-ready' && e.source) this.post(e.source); };
           window.addEventListener('message', this.onMsg);
+          this.unsubMotion = CF.onReducedMotionChange(reducedMotion => this.setState({ reducedMotion }));
         }
-        componentWillUnmount() { window.removeEventListener('message', this.onMsg); clearTimeout(this.ct); }
+        componentWillUnmount() { window.removeEventListener('message', this.onMsg); if (this.unsubMotion) this.unsubMotion(); clearTimeout(this.ct); }
         componentDidUpdate() {
           const key = JSON.stringify([this.state.theme, this.state.reader]);
           if (key === this.lastKey) return;
@@ -3306,6 +3307,7 @@
 
           const reduced = R.reduced;
           return {
+            shellClass: 'ts-shell' + (R.motionOn ? '' : ' cf-anim-off'),
             layoutId: T.layout, vars, version: CF.version, themeName, themeId, effectName: T.layout === 'sweep' && T.effect !== 'flat' ? E.name + ' · LCARS-inspired' : E.name, palName: P.name, layoutName: L.name, fontName: L.fontName,
             clampNote: P.clamp ? P.clamp.why : '', appHref: 'app.dc.html?' + themeQ,
             motionLabel: T.motion === 'system' ? (reduced ? 'system · reduced' : 'system') : T.motion,

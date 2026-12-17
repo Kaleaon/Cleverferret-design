@@ -6391,9 +6391,10 @@
           this.observeSize();
           this.onVis = () => this.syncTick();
           document.addEventListener('visibilitychange', this.onVis);
+          this.unsubMotion = CF.onReducedMotionChange(reducedMotion => this.setState({ reducedMotion }));
           this.syncTick();
         }
-        componentWillUnmount() { this.resizeObserver?.disconnect(); clearInterval(this.iv); this.iv = null; clearTimeout(this.tt); clearTimeout(this.lt); if (this.onMsg) window.removeEventListener('message', this.onMsg); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); }
+        componentWillUnmount() { this.resizeObserver?.disconnect(); clearInterval(this.iv); this.iv = null; clearTimeout(this.tt); clearTimeout(this.lt); if (this.onMsg) window.removeEventListener('message', this.onMsg); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); if (this.unsubMotion) this.unsubMotion(); }
 
         needsTick(s = this.state) {
           return !!(s.playing || s.vplaying || Object.values(s.downloads).some(v => typeof v === 'number'));

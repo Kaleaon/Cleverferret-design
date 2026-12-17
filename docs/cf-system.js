@@ -2370,13 +2370,65 @@
     return t;
   }
 
-  function prefersReducedMotion() {
-    return (
-      typeof window !== "undefined" &&
-      !!window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+  const reducedMotionListeners = new Set();
+  let reducedMotionMql = null;
+  let reducedMotionListenerAttached = false;
+
+  function getReducedMotionMql() {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return null;
+    }
+    if (!reducedMotionMql) {
+      reducedMotionMql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    }
+    return reducedMotionMql;
   }
+
+  function handleReducedMotionChange(event) {
+    const matches =
+      event && typeof event.matches === "boolean"
+        ? event.matches
+        : prefersReducedMotion();
+    reducedMotionListeners.forEach((listener) => {
+      try {
+        listener(matches);
+      } catch (_err) {
+        // Ignore individual listener failures so remaining subscribers run.
+      }
+    });
+  }
+
+  function attachReducedMotionListener() {
+    if (reducedMotionListenerAttached) return;
+    const mql = getReducedMotionMql();
+    if (!mql) return;
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", handleReducedMotionChange);
+      reducedMotionListenerAttached = true;
+    } else if (typeof mql.addListener === "function") {
+      mql.addListener(handleReducedMotionChange);
+      reducedMotionListenerAttached = true;
+    }
+  }
+
+  function prefersReducedMotion() {
+    const mql = getReducedMotionMql();
+    return !!(mql && mql.matches);
+  }
+
+  function onReducedMotionChange(listener) {
+    if (typeof listener !== "function") return () => {};
+    attachReducedMotionListener();
+    reducedMotionListeners.add(listener);
+    return () => {
+      reducedMotionListeners.delete(listener);
+    };
+  }
+
+  attachReducedMotionListener();
 
   // Theme → CSS custom properties shared by every surface (cards, CTAs, nav, reader).
   function resolve(theme, opts) {
@@ -2791,6 +2843,7 @@
     auditPairs,
     themeId,
     prefersReducedMotion,
+    onReducedMotionChange,
     byId: (id) => CATALOG.find((x) => x.id === id),
     counts: {
       layouts: Object.keys(LAYOUTS).length,

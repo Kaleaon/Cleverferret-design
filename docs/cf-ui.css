@@ -1710,6 +1710,19 @@ input[type="range"].cf-range.sm::-moz-range-thumb {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .cf-screen,
+  .cf-cta::after,
+  .cf-skel::after,
+  .cf-toast,
+  .cf-eq span,
+  [style*="cfShimmer"],
+  [style*="cfPulse"],
+  [style*="cfIn"],
+  [style*="cfSkel"],
+  [style*="cfEq"] {
+    animation: none !important;
+    transition: none !important;
+  }
   .cf-cta:active,
   .cf-btn:active,
   .cf-chip:active,
